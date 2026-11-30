@@ -75524,6 +75524,21 @@ entries:
     version: 0.15.0
   castai-pod-pinner:
   - apiVersion: v2
+    appVersion: v1.15.4
+    created: "2026-11-30T14:57:49.541379032Z"
+    dependencies:
+    - condition: castai-pod-pinner-ext.enabled
+      name: castai-pod-pinner-ext
+      repository: file://child-charts/castai-pod-pinner-ext
+      version: 1.1.0
+    description: CAST AI Pod Pinning deployment chart.
+    digest: 886814f3fca64c064067ebeef39d88ed3b0f15794a9eb6fbf8f1f5e85809380c
+    name: castai-pod-pinner
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-pod-pinner-1.15.4/castai-pod-pinner-1.15.4.tgz
+    version: 1.15.4
+  - apiVersion: v2
     appVersion: v1.15.3
     created: "2026-11-24T15:48:23.690797478Z"
     dependencies:
@@ -93743,4 +93758,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-11-30T14:57:24.935925941Z"
+generated: "2026-11-30T14:57:49.54452845Z"
