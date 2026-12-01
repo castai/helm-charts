@@ -103,17 +103,37 @@ tests:
       - hasDocuments:
           count: 0
 
-  # ── autoscaler-anywhere enables the Evictor by default: kill-switch required ─
-  - it: fails when tags.autoscaler-anywhere is on and evictorEnabled is unset
+  # ── autoscaler-anywhere ships the evictor idle (replicaCount 0): false default ─
+  - it: renders in autoscaler-anywhere mode without the kill-switch (defaults to false)
     set:
       global.castai.apiKey: x
       tags.autoscaler-anywhere: true
       autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
     asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails anywhere when evictorEnabled is explicitly null
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+      autoscaler-anywhere.castai-evictor.evictorEnabled: null
+    asserts:
       - failedTemplate:
           errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
 
-  - it: renders anywhere when the kill-switch is set
+  - it: fails anywhere when evictorEnabled is a string
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+      autoscaler-anywhere.castai-evictor.evictorEnabled: "true"
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: renders anywhere when the kill-switch is set to true
     set:
       global.castai.apiKey: x
       tags.autoscaler-anywhere: true
