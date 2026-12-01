@@ -11,7 +11,7 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 | https://castai.github.io/helm-charts | castai-agent | 0.164.8 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
 | https://castai.github.io/helm-charts | castai-config-sync | 0.1.1 |
-| https://castai.github.io/helm-charts | castai-evictor | 0.35.162 |
+| https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
 | https://castai.github.io/helm-charts | castai-kvisor | 2.0.0 |
 | https://castai.github.io/helm-charts | castai-live | 0.153.0 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
