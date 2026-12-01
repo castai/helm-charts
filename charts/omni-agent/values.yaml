@@ -176,7 +176,7 @@ edgeCluster:
       # -- Cron schedule for the defrag job.
       schedule: "0 2 * * *"
       # -- Image for the etcd defrag job.
-      image: "ghcr.io/ahrtr/etcd-defrag:v0.16.0"
+      image: "ghcr.io/ahrtr/etcd-defrag:v0.48.0@sha256:7b579eff06a7e2feeb16360f67a7540dfa1b8365456df417b80df94b3f9b44b5"
       # -- Rule for triggering defragmentation.
       rule: "dbQuotaUsage > 0.8 || dbSize - dbSizeInUse > 200*1024*1024"
   # -- LoadBalancer provider ("nlb" or "external" for EKS, "gke" for GKE, "aks" for AKS). Leave empty to use the default one.
