@@ -27,6 +27,28 @@
 {{- end }}
 {{- end }}
 
+{{/* ── Required Evictor kill-switch when the mode renders the Evictor ─────── */}}
+{{/* Mode tags that activate castai-evictor are evaluated here, at the root,  */}}
+{{/* because a subchart's values.schema.json never sees the root tags.        */}}
+{{- if $enabledTags }}
+{{- $modeTag := index $enabledTags 0 }}
+{{- $evictorPrefix := "" }}
+{{- if has $modeTag (list "node-autoscaler" "workload-autoscaler" "full") }}
+{{- $evictorPrefix = "autoscaler" }}
+{{- else if eq $modeTag "autoscaler-anywhere" }}
+{{- $evictorPrefix = "autoscaler-anywhere" }}
+{{- end }}
+{{- if $evictorPrefix }}
+{{- $wrapper := index .Values $evictorPrefix | default dict }}
+{{- $evictor := index $wrapper "castai-evictor" | default dict }}
+{{- if ne (index $evictor "enabled") false }}
+{{- if not (kindIs "bool" (index $evictor "evictorEnabled")) }}
+{{ fail (printf "%s.castai-evictor.evictorEnabled is required (true or false) when the Evictor is enabled; it is no longer switched on or off by an implicit default (mode tag %s)" $evictorPrefix $modeTag) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{/* ── Required values when kent is enabled ─────────────────────────────────── */}}
 {{- if .Values.kent.enabled }}
 {{- if not .Values.global.castai.provider }}

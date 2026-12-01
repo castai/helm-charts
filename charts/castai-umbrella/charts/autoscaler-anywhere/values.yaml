@@ -48,6 +48,11 @@ castai-workload-autoscaler-exporter:
 
 castai-evictor:
   enabled: true
+  # -- Top-level kill-switch for the evictor.
+  # Required: the evictor is enabled by default in this wrapper, so every install must
+  # set it explicitly (true or false). Enforced by the umbrella root in
+  # templates/validate-values.yaml when the autoscaler-anywhere tag is on.
+  evictorEnabled: null
   replicaCount: 0
   aggressiveMode: false
   overrideEnvFrom: false

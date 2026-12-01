@@ -40,7 +40,7 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 | castai-config-sync.fullnameOverride | string | `"castai-config-sync"` |  |
 | castai-evictor.aggressiveMode | bool | `false` |  |
 | castai-evictor.envFrom[0].configMapRef.name | string | `"castai-agent-metadata"` |  |
-| castai-evictor.evictorEnabled | string | `nil` |  |
+| castai-evictor.evictorEnabled | string | `nil` | Top-level kill-switch for the evictor. Required whenever the evictor is enabled: explicitly (castai-evictor.enabled=true, enforced by this wrapper's values.schema.json) or through a mode tag (node-autoscaler/workload-autoscaler/full/autoscaler-anywhere, enforced by the umbrella root in templates/validate-values.yaml, where the root tags are visible). |
 | castai-evictor.overrideEnvFrom | bool | `false` |  |
 | castai-evictor.replicaCount | int | `1` |  |
 | castai-kvisor.agent.gpu.enabled | bool | `true` |  |

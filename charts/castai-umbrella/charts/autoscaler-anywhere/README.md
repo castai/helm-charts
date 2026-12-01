@@ -33,6 +33,7 @@ Wrapper chart for CAST AI Autoscaler Anywhere profile (non-managed clusters).
 | castai-evictor.aggressiveMode | bool | `false` |  |
 | castai-evictor.enabled | bool | `true` |  |
 | castai-evictor.envFrom[0].configMapRef.name | string | `"castai-agent-metadata"` |  |
+| castai-evictor.evictorEnabled | string | `nil` | Top-level kill-switch for the evictor. Required: the evictor is enabled by default in this wrapper, so every install must set it explicitly (true or false). Enforced by the umbrella root in templates/validate-values.yaml when the autoscaler-anywhere tag is on. |
 | castai-evictor.overrideEnvFrom | bool | `false` |  |
 | castai-evictor.replicaCount | int | `0` |  |
 | castai-pod-mutator | object | `{"castai":{"apiKeySecretRef":"","configMapRef":"castai-agent-metadata"},"dependencyCheck":{"enabled":false},"enableTopologySpreadConstraints":true,"enabled":true,"envFrom":[{"configMapRef":{"name":"castai-agent-metadata"}}],"fullnameOverride":"castai-pod-mutator"}` | ------------------------------------------------------------------------- |
