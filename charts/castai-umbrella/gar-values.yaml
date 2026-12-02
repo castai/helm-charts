@@ -42,6 +42,7 @@ autoscaler:
   castai-evictor:
     image:
       repository: us-docker.pkg.dev/castai-hub/library/evictor
+    evictorEnabled: false
     clusterVPA:
       repository: us-docker.pkg.dev/castai-hub/library/cpa/cpvpa
     crdUpgrade:
@@ -56,6 +57,9 @@ autoscaler:
   castai-workload-autoscaler:
     image:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
+    healthcheck:
+      image:
+        repository: us-docker.pkg.dev/castai-hub/library/busybox
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper
@@ -97,6 +101,7 @@ autoscaler-anywhere:
   castai-evictor:
     image:
       repository: us-docker.pkg.dev/castai-hub/library/evictor
+    evictorEnabled: false
     clusterVPA:
       repository: us-docker.pkg.dev/castai-hub/library/cpa/cpvpa
     crdUpgrade:
@@ -108,6 +113,9 @@ autoscaler-anywhere:
   castai-workload-autoscaler:
     image:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
+    healthcheck:
+      image:
+        repository: us-docker.pkg.dev/castai-hub/library/busybox
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper
@@ -156,6 +164,9 @@ kent:
   castai-workload-autoscaler:
     image:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
+    healthcheck:
+      image:
+        repository: us-docker.pkg.dev/castai-hub/library/busybox
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper

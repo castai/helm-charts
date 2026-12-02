@@ -12,8 +12,8 @@ Wrapper chart for CAST AI Autoscaler Anywhere profile (non-managed clusters).
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
 | https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.23.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.23.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.24.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.24.0 |
 
 ## Values
 
