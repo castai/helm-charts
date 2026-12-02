@@ -107,6 +107,12 @@ spec:
             {{- else }}
             {{- fail "database.username or database.credentialsSecretRef must be provided" }}
             {{- end }}
+          resources:
+            requests:
+              cpu: {{ .Values.resources.cpu }}
+              memory: {{ .Values.resources.memoryRequest }}
+            limits:
+              memory: {{ .Values.resources.memoryLimit }}
         {{- if and .Values.cloudSqlProxy .Values.cloudSqlProxy.enabled }}
         - name: cloud-sql-proxy
           image: "{{.Values.cloudSqlProxyImage.repository}}:{{ include "castai-db-agent.cloudSqlProxyImage" . }}"
