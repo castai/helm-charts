@@ -1,0 +1,228 @@
+{{- if .Values.healthcheck.enabled }}
+{{- $healthcheckDeployment := "castai-workload-autoscaler-healthcheck-deployment" }}
+{{- $healthcheckRecommendation := "castai-workload-autoscaler-healthcheck-recommendation" }}
+---
+# The native Deployment is pre-created so the healthcheck service account only
+# needs access to its Scale subresource. The Recommendation is created by the
+# runtime, after the CRD has been installed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $healthcheckDeployment }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ $healthcheckDeployment }}
+    {{- include "workload-autoscaler.healthcheckLabels" . | nindent 4 }}
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ $healthcheckDeployment }}
+  template:
+    metadata:
+      labels:
+        app: {{ $healthcheckDeployment }}
+        {{- include "workload-autoscaler.healthcheckLabels" . | nindent 8 }}
+    spec:
+      {{- with (.Values.healthcheck.deployment | default dict).priorityClassName }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.healthcheck.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.healthcheck.deployment | default dict).tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.healthcheck.deployment | default dict).affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.serviceAccountName }}
+      serviceAccountName: {{ . }}
+      {{- end }}
+      {{- $baseImagePullSecrets := include "workload-autoscaler.imagePullSecrets" . | fromYamlArray | default list }}
+      {{- with uniq (concat $baseImagePullSecrets ((.Values.healthcheck.deployment | default dict).imagePullSecrets | default list)) }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      shareProcessNamespace: true
+      automountServiceAccountToken: false
+      {{- with (.Values.healthcheck.deployment | default dict).securityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: healthcheck
+          image: "{{ .Values.healthcheck.image.repository }}:{{ .Values.healthcheck.image.tag }}"
+          {{- with .Values.healthcheck.image.pullPolicy }}
+          imagePullPolicy: {{ . }}
+          {{- end }}
+          command:
+            - sleep
+            - infinity
+          {{- with (.Values.healthcheck.deployment | default dict).containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            # The probe expects admission to mutate these exact baseline requests.
+            requests:
+              cpu: "10m"
+              memory: "10Mi"
+      terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "workload-autoscaler.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "workload-autoscaler.labels" . | nindent 4 }}
+rules:
+  - apiGroups:
+      - apps
+    resources:
+      - deployments/scale
+    resourceNames:
+      - {{ $healthcheckDeployment }}
+    verbs:
+      - get
+      - patch
+      - update
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+  - apiGroups:
+      - autoscaling.cast.ai
+    resources:
+      - recommendations
+    verbs:
+      - create
+  - apiGroups:
+      - autoscaling.cast.ai
+    resources:
+      - recommendations
+    resourceNames:
+      - {{ $healthcheckRecommendation }}
+    verbs:
+      - get
+      - update
+      - patch
+  - apiGroups:
+      - autoscaling.cast.ai
+    resources:
+      - recommendations/status
+    resourceNames:
+      - {{ $healthcheckRecommendation }}
+    verbs:
+      - get
+      - update
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "workload-autoscaler.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  # Fixed name: consumers detect the health check by this CronJob name.
+  name: castai-workload-autoscaler-healthcheck-runner
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "workload-autoscaler.healthcheckLabels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.healthcheck.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ .Values.healthcheck.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.healthcheck.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.healthcheck.backoffLimit }}
+      activeDeadlineSeconds: {{ .Values.healthcheck.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "workload-autoscaler.labels" . | nindent 12 }}
+        spec:
+          serviceAccountName: {{ include "workload-autoscaler.fullname" . }}-healthcheck
+          restartPolicy: Never
+          {{- with include "workload-autoscaler.imagePullSecrets" . }}
+          imagePullSecrets:
+          {{- . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.podSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with include "workload-autoscaler.tolerations" . }}
+          tolerations:
+          {{- . | nindent 12 }}
+          {{- end }}
+          containers:
+            - name: healthcheck
+              image: "{{ include "workload-autoscaler.imageRepository" . }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy | default "IfNotPresent" }}
+              {{- with .Values.containerSecurityContext }}
+              securityContext:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.healthcheck.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              env:
+                - name: NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: HEALTHCHECK_DEPLOYMENT_NAME
+                  value: {{ $healthcheckDeployment }}
+                - name: HEALTHCHECK_RECOMMENDATION_NAME
+                  value: {{ $healthcheckRecommendation }}
+              envFrom:
+                - configMapRef:
+                    {{- if .Values.castai.configMapRef }}
+                    name: {{ .Values.castai.configMapRef }}
+                    {{- else }}
+                    name: workload-autoscaler
+                    {{- end }}
+                    optional: true
+              {{- with .Values.envFrom }}
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              command:
+                - /usr/local/bin/workload-autoscaler
+                - healthcheck
+{{- end }}

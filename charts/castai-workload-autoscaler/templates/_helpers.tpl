@@ -67,6 +67,15 @@ Test labels
 {{- end }}
 
 {{/*
+Healthcheck labels
+*/}}
+{{- define "workload-autoscaler.healthcheckLabels" -}}
+{{- $labels := include "workload-autoscaler.labels" . | fromYaml -}}
+{{- $labels = merge (dict "app.kubernetes.io/name" "castai-workload-autoscaler-healthcheck" "autoscaling.cast.ai/healthcheck" "true" "workload-autoscaler.cast.ai/enabled" "true") $labels -}}
+{{- toYaml $labels -}}
+{{- end }}
+
+{{/*
 Selector labels
 */}}
 {{- define "workload-autoscaler.selectorLabels" -}}
