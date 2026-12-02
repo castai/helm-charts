@@ -1,6 +1,6 @@
 # autoscaler
 
-![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, full.
 
@@ -8,18 +8,18 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.164.6 |
+| https://castai.github.io/helm-charts | castai-agent | 0.164.8 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
-| https://castai.github.io/helm-charts | castai-config-sync | 0.1.0-rc.1 |
-| https://castai.github.io/helm-charts | castai-evictor | 0.35.161 |
+| https://castai.github.io/helm-charts | castai-config-sync | 0.1.1 |
+| https://castai.github.io/helm-charts | castai-evictor | 0.35.162 |
 | https://castai.github.io/helm-charts | castai-kvisor | 2.0.0 |
-| https://castai.github.io/helm-charts | castai-live | 0.151.0 |
-| https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.14 |
-| https://castai.github.io/helm-charts | castai-pod-pinner | 1.15.3 |
+| https://castai.github.io/helm-charts | castai-live | 0.153.0 |
+| https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
+| https://castai.github.io/helm-charts | castai-pod-pinner | 1.15.4 |
 | https://castai.github.io/helm-charts | castai-spot-handler | 0.35.17 |
 | https://castai.github.io/helm-charts | castai-storage-autoscaler | 0.6.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.22.1 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.22.1 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.23.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.23.0 |
 
 ## Values
 

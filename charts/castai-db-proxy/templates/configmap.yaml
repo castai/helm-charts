@@ -39,6 +39,9 @@ data:
 
     [[endpoints]]
     address = {{ if $cloudSql }}{{ printf "127.0.0.1:%d" (add $.Values.cloudSqlProxy.basePort $index) | quote }}{{ else }}{{ $endpoint.address | quote }}{{ end }}
+    {{- if $cloudSql }}
+    report_as = {{ $endpoint.address | quote }}
+    {{- end }}
     readonly = {{ $endpoint.readonly }}
     {{- end }}
 
