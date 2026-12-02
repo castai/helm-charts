@@ -389,6 +389,33 @@ test:
     repository: ghcr.io/castai/images/busybox
     tag: "1.37.0"
 
+healthcheck:
+  enabled: true
+  schedule: "*/15 * * * *"
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  image:
+    repository: ghcr.io/castai/images/busybox
+    tag: "1.37.0"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 10m
+      memory: 10Mi
+  deployment:
+    securityContext:
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      privileged: false
+      capabilities:
+        drop:
+          - ALL
+
 # -- Used to set additional environment variables for the workload autoscaler container via configMaps or secrets.
 envFrom: []
 
