@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "CAST AI Evictor chart values",
+  "type": "object",
+  "required": ["evictorEnabled"],
+  "properties": {
+    "evictorEnabled": {
+      "type": "boolean",
+      "description": "Top-level kill-switch for the evictor. Required: install/upgrade fails if not set explicitly."
+    }
+  }
+}

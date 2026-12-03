@@ -29,7 +29,8 @@ global:
 
 # evictorEnabled -- Top-level kill-switch for the evictor.
 # When false, no evictions or node drains are performed regardless of other settings.
-evictorEnabled: false
+# Required: install/upgrade fails if it is not set explicitly (see values.schema.json).
+evictorEnabled: null
 
 # dryRun -- Specifies whether the Evictor should run in dryRun mode (Read-Only).
 # if true, evictor will just log action(s) it would perform

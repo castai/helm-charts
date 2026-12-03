@@ -16,7 +16,7 @@ spec:
 
 {{- define "evictor.evictorconfig.spec" -}}
 managementMode: {{ .Values.managedByCASTAI | ternary "castai" "self-managed" }}
-enabled: {{ .Values.evictorEnabled }}
+enabled: {{ required "evictorEnabled is required (set it explicitly; evictor is no longer enabled by default)" .Values.evictorEnabled }}
 config:
   aggressiveMode: {{ .Values.aggressiveMode }}
   arm64Supported: {{ .Values.arm64Supported }}

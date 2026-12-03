@@ -2,6 +2,11 @@ suite: CRD upgrade Job rendering
 templates:
   - crd-upgrade-job.yaml
   - evictorconfig.yaml
+
+# evictorEnabled is required when the evictor renders.
+set:
+  evictorEnabled: false
+
 capabilities:
   apiVersions:
     - autoscaling.cast.ai/v1alpha1/EvictorConfig

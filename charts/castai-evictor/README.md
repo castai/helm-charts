@@ -50,7 +50,7 @@ Cluster utilization defragmentation tool
 | dryRun | bool | `false` | Specifies whether the Evictor should run in dryRun mode (Read-Only). if true, evictor will just log action(s) it would perform instead of actually performing them. |
 | emitNodeRelatedPodEvents | bool | `false` | Emit Kubernetes events on pods when they are evicted as part of a node drain. |
 | envFrom | list | `[]` | Additional environment sources for the evictor container. Accepts a list of `configMapRef` or `secretRef` entries, following the standard `envFrom` format. |
-| evictorEnabled | bool | `false` | Top-level kill-switch for the evictor. When false, no evictions or node drains are performed regardless of other settings. |
+| evictorEnabled | string | `nil` | Top-level kill-switch for the evictor. When false, no evictions or node drains are performed regardless of other settings. Required: install/upgrade fails if it is not set explicitly (see values.schema.json). |
 | extraVolumeMounts | list | `[]` | Used to set additional volume mounts. |
 | extraVolumes | list | `[]` | Used to set additional volumes. |
 | forceDisableKarpenterMode | bool | `true` | Disables Karpenter-aware scheduling simulation even when Karpenter is detected on the cluster. Capability-detected by the evictor. |

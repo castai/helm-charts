@@ -5,6 +5,10 @@ capabilities:
   apiVersions:
     - autoscaling.cast.ai/v1alpha1/EvictorConfig
 
+set:
+  # evictorEnabled is required when the evictor renders.
+  evictorEnabled: false
+
 tests:
   - it: does not render any standalone resource when crdUpgrade is enabled (default)
     set:
