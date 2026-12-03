@@ -7,6 +7,8 @@ set:
   castai-kvisor.castai.clusterIdConfigMapKeyRef.name: castai-agent-metadata
   castai-kvisor.castai.clusterIdConfigMapKeyRef.key: CLUSTER_ID
   global.castai.provider: eks
+  # evictor renders active in this suite; satisfy the subchart schema
+  castai-evictor.evictorEnabled: false
 tests:
   - it: controller uses custom grpcAddr
     template: charts/castai-kvisor/templates/controller.yaml
