@@ -1,0 +1,33 @@
+suite: castai-workload-autoscaler healthcheck ArgoCD annotations suite
+templates:
+  - templates/healthcheck.yaml
+tests:
+  - it: excludes the healthcheck Deployment from ArgoCD tracking
+    documentSelector:
+      path: kind
+      value: Deployment
+    asserts:
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/sync-options"]'
+          value: Prune=false
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/compare-options"]'
+          value: IgnoreExtraneous
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/ignore-healthcheck"]'
+          value: "true"
+
+  - it: excludes the healthcheck CronJob from ArgoCD tracking
+    documentSelector:
+      path: kind
+      value: CronJob
+    asserts:
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/sync-options"]'
+          value: Prune=false
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/compare-options"]'
+          value: IgnoreExtraneous
+      - equal:
+          path: 'metadata.annotations["argocd.argoproj.io/ignore-healthcheck"]'
+          value: "true"

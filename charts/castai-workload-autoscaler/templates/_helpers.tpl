@@ -76,6 +76,15 @@ Healthcheck labels
 {{- end }}
 
 {{/*
+Annotations that exclude the object from ArgoCD tracking, diff, and health assessment.
+*/}}
+{{- define "workload-autoscaler.argoCDTrackingExcludedAnnotations" -}}
+argocd.argoproj.io/sync-options: Prune=false
+argocd.argoproj.io/compare-options: IgnoreExtraneous
+argocd.argoproj.io/ignore-healthcheck: "true"
+{{- end }}
+
+{{/*
 Selector labels
 */}}
 {{- define "workload-autoscaler.selectorLabels" -}}

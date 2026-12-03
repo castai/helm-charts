@@ -10,6 +10,8 @@ kind: Deployment
 metadata:
   name: {{ $healthcheckDeployment }}
   namespace: {{ .Release.Namespace }}
+  annotations:
+    {{- include "workload-autoscaler.argoCDTrackingExcludedAnnotations" . | nindent 4 }}
   labels:
     app: {{ $healthcheckDeployment }}
     {{- include "workload-autoscaler.healthcheckLabels" . | nindent 4 }}
@@ -160,6 +162,8 @@ metadata:
   # Fixed name: consumers detect the health check by this CronJob name.
   name: castai-workload-autoscaler-healthcheck-runner
   namespace: {{ .Release.Namespace }}
+  annotations:
+    {{- include "workload-autoscaler.argoCDTrackingExcludedAnnotations" . | nindent 4 }}
   labels:
     {{- include "workload-autoscaler.healthcheckLabels" . | nindent 4 }}
 spec:
