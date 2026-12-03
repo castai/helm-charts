@@ -8,7 +8,7 @@ Wrapper chart for CAST AI Autoscaler Anywhere profile (non-managed clusters).
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.164.8 |
+| https://castai.github.io/helm-charts | castai-agent | 0.164.9 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
 | https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |

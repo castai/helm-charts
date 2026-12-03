@@ -24,6 +24,35 @@ This chart bundles three independent product profiles. Enable exactly one per in
 
 > Not sure which bundle applies to your cluster? See the [Cast AI documentation](https://docs.cast.ai) for a full guide.
 
+### Troubleshooting: `evictorEnabled is required`
+
+Since chart version 0.48.0, the Evictor kill-switch `evictorEnabled` has no implicit default. An install that renders the Evictor must set the flag explicitly. Helm fails with this error when the flag is missing:
+
+```text
+autoscaler.castai-evictor.evictorEnabled is required (true or false) when the Evictor is enabled; it is no longer switched on or off by an implicit default (mode tag node-autoscaler)
+```
+
+The prefix and the mode tag vary: `autoscaler.castai-evictor...` for the `node-autoscaler`, `workload-autoscaler`, and `full` tags, and `autoscaler-anywhere.castai-evictor...` for the `autoscaler-anywhere` tag. When the Evictor is enabled without a mode tag, helm reports the same requirement as a schema error:
+
+```text
+- at '/castai-evictor': missing property 'evictorEnabled'
+```
+
+Decide the value before you add the flag. The install commands in this document do not include it, so the choice stays deliberate:
+
+- `false`: the Evictor is installed but idle. No evictions and no node drains happen.
+- `true`: the Evictor performs evictions and node drains according to its configuration.
+
+Add exactly one line to your `helm upgrade --install` command:
+
+```shell
+# Autoscaler modes (node-autoscaler, workload-autoscaler, full):
+--set autoscaler.castai-evictor.evictorEnabled=<false|true>
+
+# Autoscaler Anywhere:
+--set autoscaler-anywhere.castai-evictor.evictorEnabled=<false|true>
+```
+
 ---
 
 ## Autoscaler
@@ -214,6 +243,18 @@ helm upgrade --install castai castai-helm/castai \
   --set tags.autoscaler-anywhere=true \
   --set autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME=<CLUSTER_NAME>
 ```
+
+The Evictor ships idle in this profile: `autoscaler-anywhere.castai-evictor.replicaCount` is `0` and `autoscaler-anywhere.castai-evictor.evictorEnabled` is `false`. No evictions and no node drains happen in this state. To enable evictions, flip both values in one upgrade:
+
+```shell
+helm upgrade castai castai-helm/castai \
+  --namespace castai-agent \
+  --reset-then-reuse-values \
+  --set autoscaler-anywhere.castai-evictor.replicaCount=1 \
+  --set autoscaler-anywhere.castai-evictor.evictorEnabled=true
+```
+
+If an install or upgrade fails with `evictorEnabled is required`, see [Troubleshooting](#troubleshooting-evictorenabled-is-required).
 
 ### Configuring individual components
 
