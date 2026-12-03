@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "CAST AI autoscaler wrapper chart values",
+  "type": "object",
+  "definitions": {
+    "evictorEnabledRequired": {
+      "properties": {
+        "castai-evictor": {
+          "type": "object",
+          "properties": {
+            "evictorEnabled": {
+              "type": "boolean"
+            }
+          },
+          "required": ["evictorEnabled"]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "castai-evictor rule: when the evictor is explicitly enabled, evictorEnabled must be a set boolean.",
+      "if": {
+        "properties": {
+          "castai-evictor": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": ["enabled"]
+          }
+        },
+        "required": ["castai-evictor"]
+      },
+      "then": {
+        "$ref": "#/definitions/evictorEnabledRequired"
+      }
+    }
+  ]
+}

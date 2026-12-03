@@ -3,6 +3,8 @@ values:
   - ./values-test-base.yaml
 set:
   castai-storage-autoscaler.enabled: true
+  # evictor renders active in this suite; satisfy the subchart schema
+  castai-evictor.evictorEnabled: false
 # Note: there is no "renders nothing when disabled" test — once the chart is
 # disabled via the condition, its template paths are unregistered with
 # helm-unittest, so pointing a test at them errors out. The opt-in guarantee is

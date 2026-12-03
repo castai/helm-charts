@@ -48,6 +48,11 @@ castai-workload-autoscaler-exporter:
 
 castai-evictor:
   enabled: true
+  # -- Top-level kill-switch for the evictor.
+  # Ships false: this profile never runs the evictor (replicaCount 0); the disabled
+  # EvictorConfig CR exists for the cluster-controller's EvictorConfig reconciliation.
+  # Set true to enable evictions. Explicit null or non-boolean values fail validation.
+  evictorEnabled: false
   replicaCount: 0
   aggressiveMode: false
   overrideEnvFrom: false

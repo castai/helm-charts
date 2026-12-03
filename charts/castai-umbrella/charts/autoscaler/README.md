@@ -8,18 +8,18 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.164.8 |
+| https://castai.github.io/helm-charts | castai-agent | 0.164.9 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
 | https://castai.github.io/helm-charts | castai-config-sync | 0.1.1 |
-| https://castai.github.io/helm-charts | castai-evictor | 0.35.162 |
+| https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
 | https://castai.github.io/helm-charts | castai-kvisor | 2.0.0 |
-| https://castai.github.io/helm-charts | castai-live | 0.153.0 |
+| https://castai.github.io/helm-charts | castai-live | 0.155.0 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
 | https://castai.github.io/helm-charts | castai-pod-pinner | 1.15.4 |
 | https://castai.github.io/helm-charts | castai-spot-handler | 0.35.17 |
 | https://castai.github.io/helm-charts | castai-storage-autoscaler | 0.6.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.23.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.23.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.24.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.24.0 |
 
 ## Values
 
@@ -40,6 +40,7 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 | castai-config-sync.fullnameOverride | string | `"castai-config-sync"` |  |
 | castai-evictor.aggressiveMode | bool | `false` |  |
 | castai-evictor.envFrom[0].configMapRef.name | string | `"castai-agent-metadata"` |  |
+| castai-evictor.evictorEnabled | string | `nil` | Top-level kill-switch for the evictor. Required whenever the evictor is enabled: explicitly (castai-evictor.enabled=true, enforced by this wrapper's values.schema.json) or through a mode tag (node-autoscaler/workload-autoscaler/full/autoscaler-anywhere, enforced by the umbrella root in templates/validate-values.yaml, where the root tags are visible). |
 | castai-evictor.overrideEnvFrom | bool | `false` |  |
 | castai-evictor.replicaCount | int | `1` |  |
 | castai-kvisor.agent.gpu.enabled | bool | `true` |  |

@@ -62,6 +62,12 @@ castai-cluster-controller:
     enabled: false
 
 castai-evictor:
+  # -- Top-level kill-switch for the evictor.
+  # Required whenever the evictor is enabled: explicitly (castai-evictor.enabled=true,
+  # enforced by this wrapper's values.schema.json) or through a mode tag
+  # (node-autoscaler/workload-autoscaler/full/autoscaler-anywhere, enforced by the
+  # umbrella root in templates/validate-values.yaml, where the root tags are visible).
+  evictorEnabled: null
   replicaCount: 1
   aggressiveMode: false
   overrideEnvFrom: false

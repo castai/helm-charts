@@ -1,0 +1,144 @@
+# Root-level guard: the Evictor kill-switch (evictorEnabled) is required whenever
+# the enabled mode renders the Evictor. Enforced in templates/validate-values.yaml
+# because a subchart's values.schema.json never sees the root mode tags.
+suite: evictorEnabled required when the Evictor renders
+templates:
+  - validate-values.yaml
+tests:
+  # ── mode tags that activate castai-evictor: kill-switch required ─────────────
+  - it: fails when tags.node-autoscaler is on and evictorEnabled is unset
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: fails when tags.workload-autoscaler is on and evictorEnabled is unset
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.workload-autoscaler: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: fails when tags.full is on and evictorEnabled is unset
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.full: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: renders when tags.node-autoscaler is on and evictorEnabled is true
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+      autoscaler.castai-evictor.evictorEnabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders when tags.node-autoscaler is on and evictorEnabled is false
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+      autoscaler.castai-evictor.evictorEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails when evictorEnabled is explicitly null
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+      autoscaler.castai-evictor.evictorEnabled: null
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: fails when evictorEnabled is a string (the --set-string path)
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+      autoscaler.castai-evictor.evictorEnabled: "true"
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+
+  # ── evictor explicitly disabled: no requirement ──────────────────────────────
+  - it: renders without the Evictor when castai-evictor.enabled is false
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.node-autoscaler: true
+      autoscaler.castai-evictor.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  # ── readonly does not render the Evictor: no requirement ────────────────────
+  - it: renders in readonly mode without the kill-switch
+    set:
+      global.castai.apiKey: x
+      global.castai.provider: eks
+      tags.readonly: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  # ── autoscaler-openshift has no Evictor: no requirement ─────────────────────
+  - it: renders in autoscaler-openshift mode without the kill-switch
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-openshift: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  # ── autoscaler-anywhere ships the evictor idle (replicaCount 0): false default ─
+  - it: renders in autoscaler-anywhere mode without the kill-switch (defaults to false)
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails anywhere when evictorEnabled is explicitly null
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+      autoscaler-anywhere.castai-evictor.evictorEnabled: null
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: fails anywhere when evictorEnabled is a string
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+      autoscaler-anywhere.castai-evictor.evictorEnabled: "true"
+    asserts:
+      - failedTemplate:
+          errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
+
+  - it: renders anywhere when the kill-switch is set to true
+    set:
+      global.castai.apiKey: x
+      tags.autoscaler-anywhere: true
+      autoscaler-anywhere.castai-agent.additionalEnv.ANYWHERE_CLUSTER_NAME: test
+      autoscaler-anywhere.castai-evictor.evictorEnabled: true
+    asserts:
+      - hasDocuments:
+          count: 0

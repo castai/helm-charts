@@ -8,12 +8,12 @@ Wrapper chart for CAST AI Autoscaler Anywhere profile (non-managed clusters).
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.164.8 |
+| https://castai.github.io/helm-charts | castai-agent | 0.164.9 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
-| https://castai.github.io/helm-charts | castai-evictor | 0.35.162 |
+| https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.23.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.23.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.24.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.24.0 |
 
 ## Values
 
@@ -33,6 +33,7 @@ Wrapper chart for CAST AI Autoscaler Anywhere profile (non-managed clusters).
 | castai-evictor.aggressiveMode | bool | `false` |  |
 | castai-evictor.enabled | bool | `true` |  |
 | castai-evictor.envFrom[0].configMapRef.name | string | `"castai-agent-metadata"` |  |
+| castai-evictor.evictorEnabled | bool | `false` | Top-level kill-switch for the evictor. Ships false: this profile never runs the evictor (replicaCount 0); the disabled EvictorConfig CR exists for the cluster-controller's EvictorConfig reconciliation. Set true to enable evictions. Explicit null or non-boolean values fail validation. |
 | castai-evictor.overrideEnvFrom | bool | `false` |  |
 | castai-evictor.replicaCount | int | `0` |  |
 | castai-pod-mutator | object | `{"castai":{"apiKeySecretRef":"","configMapRef":"castai-agent-metadata"},"dependencyCheck":{"enabled":false},"enableTopologySpreadConstraints":true,"enabled":true,"envFrom":[{"configMapRef":{"name":"castai-agent-metadata"}}],"fullnameOverride":"castai-pod-mutator"}` | ------------------------------------------------------------------------- |
