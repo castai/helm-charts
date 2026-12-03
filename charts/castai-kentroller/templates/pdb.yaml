@@ -1,0 +1,19 @@
+{{- $pdb := .Values.podDisruptionBudget }}
+{{- if not (kindIs "map" $pdb) }}{{- $pdb = dict }}{{- end }}
+{{- $off := list "false" "0" "no" "off" }}
+{{- $enabled := not (has (lower (toString (get $pdb "enabled"))) $off) }}
+{{- if and $enabled (gt (int .Values.replicaCount) 1) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "castai-kentroller.fullname" . }}
+  labels:
+    {{- include "castai-kentroller.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  # Let the eviction API evict NotReady replicas so a failing readiness gate can't block node drains.
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      {{- include "castai-kentroller.selectorLabels" . | nindent 6 }}
+{{- end }}
