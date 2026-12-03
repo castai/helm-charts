@@ -61,11 +61,36 @@ spec:
                           type: integer
                         fail_on_inbound_istio_connections:
                           type: boolean
+                        failpoint:
+                          description: |-
+                            Failpoint is a test-only option that injects a dump-path failure at a
+                            configurable stage of the dump. Unset/nil keeps production behavior unchanged.
+                          properties:
+                            delay:
+                              type: string
+                            errorMessage:
+                              type: string
+                            stage:
+                              enum:
+                              - Predump
+                              - Dump
+                              type: string
+                          type: object
                         failure_desired_outcome:
                           type: string
                         iterations:
                           format: int64
                           type: integer
+                        networking_mode:
+                          description: |-
+                            NetworkingMode records the effective networking mode the migration
+                            runs with, resolved by the controller from the destination node's
+                            live.cast.ai/networking-mode label (cluster default as fallback).
+                          enum:
+                          - tc
+                          - none
+                          - cni
+                          type: string
                         optimize_for:
                           enum:
                           - FreezeTime
@@ -116,6 +141,8 @@ spec:
                       - Ready
                       - PodCreated
                       - WaitingForCapacity
+                      - Evicting
+                      - Evicted
                       - Failed
                       - Completed
                       type: string

@@ -53,6 +53,12 @@ azure:
 
 replicaCount: 2
 
+# podDisruptionBudget -- PodDisruptionBudget allowing at most one replica to be unavailable during voluntary disruptions.
+podDisruptionBudget:
+  # podDisruptionBudget.enabled -- Create the PDB. Only rendered when replicaCount is greater than 1.
+  # Set to false to disable; null or unset keeps the default (enabled).
+  enabled: true
+
 resources:
   requests:
     cpu: 1
