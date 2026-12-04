@@ -454,6 +454,8 @@ jobs:
           IMAGE_OLD_TAG: ${{ steps.bump_image.outputs.old_tag }}
           DEPS_SUMMARY: ${{ steps.bump_deps.outputs.summary }}
           DRIFT_REPORT: ${{ steps.drift.outputs.drift_report }}
+          # Reviewer requested on the umbrella MR (GitLab user id), hardcoded for oanatmaria.
+          REVIEWER_ID: "10111918"
         run: |
           BRANCH="bump/castai-umbrella-${COMPONENT}-${CHART_VERSION}"
           cd kubecast
@@ -494,7 +496,9 @@ jobs:
               --arg trigger_line "$TRIGGER_LINE" \
               --arg rows "$DESC_ROWS" \
               --arg drift "$DRIFT_REPORT" \
+              --argjson reviewer_id "$REVIEWER_ID" \
               '{ source_branch: $source, target_branch: "master", title: $title, labels: "team::identity",
+                 reviewer_ids: [$reviewer_id],
                  description: ($trigger_line + "\n\n| | |\n|---|---|\n" + $rows + if ($drift | length) > 0 then "\n\n---\n\n" + $drift else "" end) }')")
           HTTP_CODE=$(echo "$RESPONSE" | tail -1)
           BODY=$(echo "$RESPONSE" | head -n -1)
