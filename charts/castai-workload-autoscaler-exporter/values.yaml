@@ -272,7 +272,8 @@ prometheus:
     # Must be v3.11.0 or newer, or rendering fails: prometheus.yml sets storage.tsdb.retention, which
     # v3.7 and older reject at startup and v3.8-v3.10 silently apply 1e6 times too long.
     # Tags that don't start with a version, such as a custom mirror tag, aren't checked.
-    tag: v3.16.0
+    # Use the -distroless variant: the default image ships busybox (affected by CVE-2026-136411).
+    tag: v3.16.0-distroless
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
