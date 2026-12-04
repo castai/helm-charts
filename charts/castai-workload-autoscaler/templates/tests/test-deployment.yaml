@@ -37,7 +37,6 @@ spec:
         - name: test-container
           image: "{{ .Values.test.image.repository }}:{{ .Values.test.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy | default "IfNotPresent" }}
-          command: ["/bin/sh", "-c", "while true; do echo Hello Kubernetes; sleep 3600; done"]
       {{- with .Values.nodeSelector }}
       nodeSelector:
       {{- toYaml . | nindent 8 }}

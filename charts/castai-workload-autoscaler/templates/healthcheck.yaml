@@ -63,9 +63,6 @@ spec:
           {{- with .Values.healthcheck.image.pullPolicy }}
           imagePullPolicy: {{ . }}
           {{- end }}
-          command:
-            - sleep
-            - infinity
           {{- with (.Values.healthcheck.deployment | default dict).containerSecurityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}

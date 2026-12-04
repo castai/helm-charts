@@ -1549,6 +1549,21 @@ spec:
           status:
             description: RecommendationStatus defines the observed state of Recommendation
             properties:
+              applyProgress:
+                description: ApplyProgress holds the durable circuit breaker state.
+                properties:
+                  compliantPods:
+                    description: |-
+                      CompliantPods is the highest number of pods seen matching the recommendation
+                      during the streak; an increase is the only progress signal.
+                    format: int32
+                    type: integer
+                  stuckSince:
+                    description: StuckSince is when the current failure streak began;
+                      nil means no streak.
+                    format: date-time
+                    type: string
+                type: object
               conditions:
                 items:
                   description: Condition contains details for one aspect of the current

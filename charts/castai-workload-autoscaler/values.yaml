@@ -384,10 +384,10 @@ healthProbe:
 test:
   # Flag to disable the hook
   enabled: true
-  # image -- Test hook image. Override to mirror it in private-registry setups.
+  # image -- Shell-free test hook image. Override to mirror it in private-registry setups.
   image:
-    repository: ghcr.io/castai/images/busybox
-    tag: "1.37.0"
+    repository: ghcr.io/castai/images/pause
+    tag: "3.10.2"
 
 healthcheck:
   enabled: true
@@ -397,8 +397,8 @@ healthcheck:
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
   image:
-    repository: ghcr.io/castai/images/busybox
-    tag: "1.37.0"
+    repository: ghcr.io/castai/images/pause
+    tag: "3.10.2"
     pullPolicy: IfNotPresent
   resources:
     requests:
