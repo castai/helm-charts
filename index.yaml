@@ -67810,6 +67810,26 @@ entries:
         - name: Public Docs
           url: https://docs.cast.ai/docs/sec-kvisor-overview
     apiVersion: v2
+    appVersion: v2.0.2
+    created: "2026-12-08T10:32:41.522337008Z"
+    dependencies:
+    - alias: clickhouse-operator
+      condition: reliabilityMetrics.operator.enabled
+      name: altinity-clickhouse-operator
+      repository: https://docs.altinity.com/clickhouse-operator/
+      version: 0.27.0
+    description: CAST AI security and observability.
+    digest: 3b95bb24a4c66a0cddabe0539e54746a3576f72f2e45e7ec560770844c2f23e2
+    name: castai-kvisor
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-kvisor-2.0.2/castai-kvisor-2.0.2.tgz
+    version: 2.0.2
+  - annotations:
+      artifacthub.io/links: |
+        - name: Public Docs
+          url: https://docs.cast.ai/docs/sec-kvisor-overview
+    apiVersion: v2
     appVersion: v2.0.1
     created: "2026-12-03T16:20:43.065638461Z"
     dependencies:
@@ -95720,4 +95740,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-08T10:30:20.427983756Z"
+generated: "2026-12-08T10:32:41.528007061Z"
