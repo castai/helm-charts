@@ -33,6 +33,7 @@ config:
   maxTargetNodesPerCycle: {{ .Values.maxNodesToEvictPerCycle }}
   minTargetNodesPerCycle: {{ .Values.minNodesToEvictPerCycle }}
   nodeGracePeriodMinutes: {{ .Values.nodeGracePeriodMinutes }}
+  nodeEvictionRetryBackOff: {{ .Values.nodeEvictionRetryBackOff | quote }}
   podEvictionFailureBackOff: {{ .Values.podEvictionFailureBackOff | quote }}
   pricingAwarenessEnabled: {{ .Values.pricingModel.enabled }}
   pricingModel:

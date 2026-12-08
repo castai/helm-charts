@@ -78,6 +78,10 @@ drainRollbackTimeout: 1m
 # podEvictionFailureBackOff -- Wait time before retrying after a pod eviction request fails.
 podEvictionFailureBackOff: 5s
 
+# nodeEvictionRetryBackOff -- Cooldown after a failed node eviction (including live-migration drains)
+# before the node can be nominated for another drain attempt.
+nodeEvictionRetryBackOff: 15m
+
 # emitNodeRelatedPodEvents -- Emit Kubernetes events on pods when they are evicted as part of a node drain.
 emitNodeRelatedPodEvents: false
 
@@ -150,8 +154,10 @@ karpenterNodeCleanup:
   # karpenterNodeCleanup.enabled -- Whether to enable cleanup of Karpenter nodes.
   enabled: false
 
-# forceDisableKarpenterMode -- Disables Karpenter-aware scheduling simulation
-# even when Karpenter is detected on the cluster. Capability-detected by the evictor.
+# forceDisableKarpenterMode -- If true, Evictor does not delete Karpenter
+# NodeClaims for the nodes it drains. Self-managed installations default to
+# cleanup off; CAST AI-managed installations enable it by default through the
+# backend policy.
 forceDisableKarpenterMode: true
 
 # softTainting -- Specifies soft tainting parameters.

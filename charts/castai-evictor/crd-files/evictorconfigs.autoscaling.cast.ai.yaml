@@ -123,8 +123,11 @@ spec:
                     type: boolean
                   forceDisableKarpenterMode:
                     description: |-
-                      ForceDisableKarpenterMode disables Karpenter-aware scheduling simulation even
-                      when Karpenter is detected on the cluster.
+                      If enabled, Evictor does not delete Karpenter NodeClaims for the nodes it
+                      drains. Karpenter removes those nodes through its own disruption process.
+                      When disabled, Evictor deletes the NodeClaim after the drain, so Karpenter
+                      terminates the instance immediately. This setting does not affect node
+                      selection or scheduling simulation.
                     type: boolean
                   forceDisableLiveMigration:
                     description: |-
@@ -162,6 +165,14 @@ spec:
                       the evictor considers it a drain candidate.
                     format: int32
                     type: integer
+                  nodeEvictionRetryBackOff:
+                    description: |-
+                      NodeEvictionRetryBackOff is the cooldown after a failed node eviction
+                      (including live-migration drains) before the node can be nominated for
+                      another drain attempt (e.g. "15m"). Defaults to 15m; values of zero or
+                      less are treated as the default.
+                    pattern: ^([0-9]+(\.[0-9]+)?(ns|us|µs|μs|ms|s|m|h))+$
+                    type: string
                   podEvictionFailureBackOff:
                     description: |-
                       PodEvictionFailureBackOff is the wait time before retrying after a pod eviction

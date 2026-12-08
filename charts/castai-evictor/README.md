@@ -53,7 +53,7 @@ Cluster utilization defragmentation tool
 | evictorEnabled | string | `nil` | Top-level kill-switch for the evictor. When false, no evictions or node drains are performed regardless of other settings. Required: install/upgrade fails if it is not set explicitly (see values.schema.json). |
 | extraVolumeMounts | list | `[]` | Used to set additional volume mounts. |
 | extraVolumes | list | `[]` | Used to set additional volumes. |
-| forceDisableKarpenterMode | bool | `true` | Disables Karpenter-aware scheduling simulation even when Karpenter is detected on the cluster. Capability-detected by the evictor. |
+| forceDisableKarpenterMode | bool | `true` | If true, Evictor does not delete Karpenter NodeClaims for the nodes it drains. Self-managed installations default to cleanup off; CAST AI-managed installations enable it by default through the backend policy. |
 | fullnameOverride | string | `"castai-evictor"` |  |
 | global | object | `{"castai":{"apiKeySecretRef":""},"imagePullSecrets":[],"rbac":{"clusterScoped":{"enabled":true}},"registry":""}` | Global values propagated from parent charts. |
 | global.castai.apiKeySecretRef | string | `""` | Name of a pre-existing Secret containing the CAST AI API key. Takes effect when apiKeySecretRef is not set locally. |
@@ -79,6 +79,7 @@ Cluster utilization defragmentation tool
 | maxNodesToEvictPerCycle | int | `20` | Specifies the max nodes evictor can evict in a single cycle. |
 | minNodesToEvictPerCycle | int | `5` | Minimum number of nodes to consider per eviction cycle. |
 | nameOverride | string | `""` |  |
+| nodeEvictionRetryBackOff | string | `"15m"` | Cooldown after a failed node eviction (including live-migration drains) before the node can be nominated for another drain attempt. |
 | nodeGracePeriodMinutes | int | `5` | Specifies the grace period after a node is created before it is considered for eviction The number of minutes a node must exist before it will be considered. |
 | nodeSelector | object | `{}` |  |
 | openshift.scc.enabled | bool | `true` |  |
