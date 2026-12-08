@@ -47447,6 +47447,21 @@ entries:
     version: 0.1.0
   castai-evictor:
   - apiVersion: v2
+    appVersion: v0.36.1
+    created: "2026-12-08T10:30:20.417145734Z"
+    dependencies:
+    - condition: castai-evictor-ext.enabled
+      name: castai-evictor-ext
+      repository: file://child-charts/castai-evictor-ext
+      version: 0.5.0
+    description: Cluster utilization defragmentation tool
+    digest: a0347a01c18318ed19a276c6812351a687105e2c979e9b276048c606045de717
+    name: castai-evictor
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-evictor-0.36.1/castai-evictor-0.36.1.tgz
+    version: 0.36.1
+  - apiVersion: v2
     appVersion: v0.36.0
     created: "2026-12-03T16:47:24.295829524Z"
     dependencies:
@@ -95705,4 +95720,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-08T10:21:13.983965784Z"
+generated: "2026-12-08T10:30:20.427983756Z"
