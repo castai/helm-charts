@@ -51,6 +51,13 @@ Behavior is driven by `PVPolicy` custom resources (see `templates/pvpolicy-crd.y
 - Policies can be evaluated in dry-run mode; cooldowns and warmup windows
   guard against thrashing and acting on noisy signals.
 
+## Audit logging
+
+Successful and failed disk modifications are emitted to CAST AI audit log
+by default when CAST AI API integration is configured. Audit delivery is
+best-effort and does not block scaling operations. Set
+`config.audit.enabled: false` to disable these events.
+
 ## Custom resource definitions
 
 The chart ships two CRDs — `pvpolicies.storage.cast.ai` and

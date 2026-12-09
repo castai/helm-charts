@@ -66,6 +66,8 @@ spec:
               value: {{ .Values.config.logLevel | quote }}
             - name: DRY_RUN
               value: {{ .Values.config.dryRun | quote }}
+            - name: AUDIT_ENABLED
+              value: {{ .Values.config.audit.enabled | quote }}
             - name: DEFAULT_PV_POLICY_ENABLED
               value: {{ .Values.defaultPVPolicy.enabled | quote }}
             - name: MANAGE_VAC_PVC_PERFORMANCE

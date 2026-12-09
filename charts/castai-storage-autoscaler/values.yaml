@@ -2,7 +2,7 @@ image:
   # repository is prepended with global.registry when this chart is installed
   # as a sub-chart of the CAST AI umbrella chart with that value set.
   repository: ghcr.io/castai/images/storage-autoscaler
-  tag: v0.6.0
+  tag: v0.7.0
   pullPolicy: IfNotPresent
   # pullSecrets is merged with global.imagePullSecrets under the CAST AI
   # umbrella chart. Pod tolerations are likewise merged with
@@ -111,6 +111,9 @@ serviceMonitor:
 config:
   logLevel: "INFO"
   dryRun: true
+  # audit.enabled controls disk-modification events sent to CAST AI audit log.
+  audit:
+    enabled: true
   manageVACPVCPerformance: false
   # When true, the controller starts even on clusters where the cloud
   # provider can't be detected (k3s, kind). Cloud-disk auto-tuning is
@@ -214,7 +217,7 @@ migration:
   # migration container.
   workerImage:
     repository: ghcr.io/castai/images/storage-migration-worker
-    tag: "v0.6.0"
+    tag: "v0.7.0"
   # rsyncDaemonPort is the TCP port the rsync daemon binds to on the
   # worker pods created during PVC migration. Maps to the
   # RSYNC_DAEMON_PORT env var on the migration container.

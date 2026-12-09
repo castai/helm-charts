@@ -22,6 +22,17 @@
     "config": {
       "type": "object",
       "properties": {
+        "audit": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Emit disk-modification events to CAST AI audit log.",
+              "default": true
+            }
+          },
+          "additionalProperties": true
+        },
         "performance": {
           "type": "object",
           "properties": {
