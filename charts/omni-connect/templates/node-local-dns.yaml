@@ -1,0 +1,139 @@
+{{- if .Values.omninet.nodeLocalDNS.enabled }}
+{{- $dns := .Values.omninet.nodeLocalDNS }}
+{{- $upstream := $dns.upstreamIP }}
+{{- if not $upstream }}
+{{- $svc := lookup "v1" "Service" "kube-system" "kube-dns" }}
+{{- if $svc }}{{ $upstream = $svc.spec.clusterIP }}{{ end }}
+{{- end }}
+{{- $upstream = required "omninet.nodeLocalDNS.upstreamIP is required when kube-system/kube-dns cannot be looked up" $upstream }}
+{{- /*
+The DaemonSet's ServiceAccount is in omni-node-agent-rbac.yaml with the rest
+of the node addons; it needs no grants of its own.
+*/}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "omni-connect.nodeLocalDNSName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+data:
+  Corefile: |
+    {{ $dns.clusterDomain }}:53 {
+        errors
+        cache {
+            success 9984 30
+            denial 9984 5
+        }
+        reload
+        loop
+        bind {{ $dns.localIP }}
+        forward . {{ $upstream }} {
+            force_tcp
+        }
+        prometheus {{ $dns.localIP }}:9253
+        health {{ $dns.localIP }}:{{ $dns.healthPort }}
+    }
+    in-addr.arpa:53 {
+        errors
+        cache 30
+        reload
+        loop
+        bind {{ $dns.localIP }}
+        forward . {{ $upstream }} {
+            force_tcp
+        }
+        prometheus {{ $dns.localIP }}:9253
+    }
+    ip6.arpa:53 {
+        errors
+        cache 30
+        reload
+        loop
+        bind {{ $dns.localIP }}
+        forward . {{ $upstream }} {
+            force_tcp
+        }
+        prometheus {{ $dns.localIP }}:9253
+    }
+    .:53 {
+        errors
+        cache 30
+        reload
+        loop
+        bind {{ $dns.localIP }}
+        forward . /etc/resolv.conf
+        prometheus {{ $dns.localIP }}:9253
+    }
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "omni-connect.nodeLocalDNSName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: omni-node-local-dns
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: omni-node-local-dns
+  template:
+    metadata:
+      labels:
+        app: omni-node-local-dns
+      annotations:
+        checksum/corefile: {{ printf "%s%s" $upstream ($dns | toJson) | sha256sum }}
+    spec:
+      priorityClassName: system-node-critical
+      serviceAccountName: {{ include "omni-connect.nodeLocalDNSName" . }}
+      hostNetwork: true
+      dnsPolicy: Default
+      nodeSelector:
+        kubernetes.io/os: linux
+        omni.cast.ai/role: edge
+      tolerations:
+        - key: omni.cast.ai/edge
+          operator: Exists
+          effect: NoSchedule
+        - effect: NoSchedule
+          operator: Exists
+        - key: CriticalAddonsOnly
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: node-cache
+          image: {{ $dns.image | quote }}
+          imagePullPolicy: IfNotPresent
+          args:
+            - -localip={{ $dns.localIP }}
+            - -conf=/etc/Corefile
+            - -health-port={{ $dns.healthPort }}
+          securityContext:
+            privileged: true
+          livenessProbe:
+            httpGet:
+              host: {{ $dns.localIP }}
+              path: /health
+              port: {{ $dns.healthPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: xtables-lock
+              mountPath: /run/xtables.lock
+            - name: config
+              mountPath: /etc/coredns
+      volumes:
+        - name: xtables-lock
+          hostPath:
+            path: /run/xtables.lock
+            type: FileOrCreate
+        - name: config
+          configMap:
+            name: {{ include "omni-connect.nodeLocalDNSName" . }}
+            items:
+              - key: Corefile
+                path: Corefile.base
+{{- end }}

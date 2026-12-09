@@ -1,0 +1,23 @@
+{{- /*
+The internal API the cluster agent calls instead of the database. Always a
+ClusterIP: unlike the noise Service it must never be reachable from edges.
+*/}}
+{{- if .Values.controlPlane.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "omni-connect.controlPlaneAPIServiceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "omni-connect.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+  ports:
+    - name: internal
+      port: {{ .Values.controlPlane.ports.internal }}
+      targetPort: internal
+      protocol: TCP
+{{- end }}

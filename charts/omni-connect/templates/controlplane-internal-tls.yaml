@@ -1,0 +1,59 @@
+{{- if and .Values.controlPlane.enabled .Values.controlPlane.internalApi.tls.enabled -}}
+{{- $secretName := include "omni-connect.controlPlaneInternalTLSSecretName" . -}}
+{{- $serviceName := include "omni-connect.controlPlaneAPIServiceName" . -}}
+{{- $altNames := list
+    $serviceName
+    (printf "%s.%s" $serviceName .Release.Namespace)
+    (printf "%s.%s.svc" $serviceName .Release.Namespace)
+    (printf "%s.%s.svc.cluster.local" $serviceName .Release.Namespace)
+-}}
+{{- $caCert := "" -}}
+{{- $tlsCert := "" -}}
+{{- $tlsKey := "" -}}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $secretName -}}
+{{- $existingGeneration := "" -}}
+{{- if $existing -}}
+{{- $existingGeneration = index (default dict $existing.metadata.annotations) "omni.cast.ai/cert-generation" | default "" -}}
+{{- end -}}
+{{- $forceRotate := and $existing (or
+    (not (hasKey (default dict $existing.data) "ca.crt"))
+    (not (hasKey (default dict $existing.data) "tls.crt"))
+    (not (hasKey (default dict $existing.data) "tls.key"))
+    (ne ($existingGeneration | toString) (.Values.controlPlane.internalApi.tls.certGeneration | toString))
+) -}}
+{{- if and $existing (not $forceRotate) -}}
+{{- $caCert = index (default dict $existing.data) "ca.crt" | default "" | b64dec -}}
+{{- $tlsCert = index (default dict $existing.data) "tls.crt" | default "" | b64dec -}}
+{{- $tlsKey = index (default dict $existing.data) "tls.key" | default "" | b64dec -}}
+{{- else -}}
+{{- $ca := genCA "omni-controlplane-internal-api" (.Values.controlPlane.internalApi.tls.certValidityDuration | int) -}}
+{{- $cert := genSignedCert $serviceName nil $altNames (.Values.controlPlane.internalApi.tls.certValidityDuration | int) $ca -}}
+{{- $caCert = $ca.Cert -}}
+{{- $tlsCert = $cert.Cert -}}
+{{- $tlsKey = $cert.Key -}}
+{{- end -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $secretName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  annotations:
+    omni.cast.ai/cert-generation: {{ .Values.controlPlane.internalApi.tls.certGeneration | quote }}
+type: kubernetes.io/tls
+data:
+  ca.crt: {{ $caCert | b64enc | quote }}
+  tls.crt: {{ $tlsCert | b64enc | quote }}
+  tls.key: {{ $tlsKey | b64enc | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "omni-connect.controlPlaneInternalTLSCAConfigMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+data:
+  ca.crt: {{ $caCert | quote }}
+{{- end }}

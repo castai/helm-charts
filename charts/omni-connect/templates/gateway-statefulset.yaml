@@ -1,0 +1,179 @@
+{{- if gt (int .Values.omninet.gatewayCount) 0 }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-gateway") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: omni-node-agent
+    omninet-castai.io/gateway: "true"
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-gateway") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-gateway") }}
+  replicas: {{ int .Values.omninet.gatewayCount }}
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: omni-node-agent
+      omninet-castai.io/gateway: "true"
+  template:
+    metadata:
+      labels:
+        app: omni-node-agent
+        omninet-castai.io/gateway: "true"
+        {{- include "omni-connect.labels" . | nindent 8 }}
+        {{- with .Values.omninet.nodeAgent.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.omninet.nodeAgent.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- $controlURL := .Values.controlPlane.url }}
+      {{- if and (eq $controlURL "") .Values.controlPlane.enabled }}
+      {{- $controlURL = printf "http://%s.%s.svc.cluster.local:%v" (include "omni-connect.controlPlaneClusterServiceName" .) .Release.Namespace .Values.controlPlane.service.ports.noise }}
+      {{- end }}
+      serviceAccountName: omni-gateway-agent
+      hostNetwork: true
+      hostPID: true
+      dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: {{ .Values.omninet.nodeAgent.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.omninet.nodeAgent.podSecurityContext | nindent 8 }}
+      # One gateway per host: two host-network gateway agents would fight
+      # over the same routes, devices and firewall rules.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: omni-node-agent
+                  omninet-castai.io/gateway: "true"
+              topologyKey: kubernetes.io/hostname
+        {{- with .Values.omninet.nodeAgent.nodeAffinity }}
+        nodeAffinity:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+      {{- with .Values.omninet.nodeAgent.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- else }}
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      {{- end }}
+      {{- with .Values.omninet.nodeAgent.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # Ephemeral: the keys are materialized into it from the gateway's
+      # Secret at startup - the Secret, not a volume, is the identity's home.
+      volumes:
+        - name: omninet-keys
+          emptyDir: {}
+      containers:
+        - name: agent
+          image: "{{ .Values.omninet.nodeAgent.image.repository }}:{{ .Values.omninet.nodeAgent.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.omninet.nodeAgent.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.omninet.nodeAgent.securityContext | nindent 12 }}
+          ports:
+            - name: health
+              containerPort: {{ .Values.omninet.nodeAgent.ports.gatewayHealth }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.omninet.nodeAgent.ports.gatewayMetrics }}
+              protocol: TCP
+          env:
+            - name: OMNI_MODE
+              value: "gateway"
+            - name: OMNINET_NODE_ROLE
+              value: "gateway"
+            # The pod name is the gateway identity: the StatefulSet ordinal
+            # decides the listen port and the load balancer service.
+            - name: OMNINET_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OMNINET_NODE_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: OMNINET_CIDR
+              value: {{ .Values.omninet.cidr | quote }}
+            - name: OMNINET_CLOUD_CIDRS
+              value: {{ .Values.omninet.cloudCIDRs | quote }}
+            - name: OMNINET_ENABLE_SNAT
+              value: "true"
+            - name: OMNINET_CONTROL_URL
+              value: {{ $controlURL | quote }}
+            - name: OMNINET_PRE_AUTH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.omninet.gatewayPreAuthKeySecretName }}
+                  key: preAuthKey
+            - name: OMNINET_KEYS_DIR
+              value: {{ .Values.omninet.keysDir | quote }}
+            - name: OMNINET_FABRIC_SOURCE
+              value: "configmap"
+            - name: OMNINET_FABRIC_NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+            - name: OMNINET_FABRIC_NAME
+              value: {{ .Values.omninet.fabricConfigMapName | quote }}
+            - name: OMNINET_GENEVE_VNI
+              value: {{ .Values.omninet.geneveVNI | quote }}
+            - name: OMNINET_UNDERLAY_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            # The handover: wait for the DaemonSet worker on this host to
+            # stand down before programming the shared host network.
+            - name: OMNINET_WORKER_HEALTH_ADDR
+              value: {{ printf "127.0.0.1:%d" (int .Values.omninet.nodeAgent.ports.workerHealth) | quote }}
+            - name: OMNINET_LB_SERVICE_NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+            - name: OMNINET_HEALTH_ADDR
+              value: {{ printf "0.0.0.0:%d" (int .Values.omninet.nodeAgent.ports.gatewayHealth) | quote }}
+            - name: OMNINET_METRICS_ADDR
+              value: {{ printf "0.0.0.0:%d" (int .Values.omninet.nodeAgent.ports.gatewayMetrics) | quote }}
+            {{- if .Values.omninet.stunServers }}
+            - name: OMNINET_STUN_SERVERS
+              value: {{ .Values.omninet.stunServers | quote }}
+            {{- end }}
+            {{- with .Values.omninet.nodeAgent.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: omninet-keys
+              mountPath: {{ .Values.omninet.keysDir }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ int .Values.omninet.nodeAgent.ports.gatewayHealth }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ int .Values.omninet.nodeAgent.ports.gatewayHealth }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            {{- toYaml .Values.omninet.nodeAgent.gatewayResources | nindent 12 }}
+{{- end }}

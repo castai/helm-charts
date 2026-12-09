@@ -1,0 +1,221 @@
+{{- if .Values.controlPlane.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "omni-connect.controlPlaneDeploymentName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  progressDeadlineSeconds: {{ .Values.controlPlane.progressDeadlineSeconds }}
+  replicas: {{ .Values.controlPlane.replicaCount }}
+  revisionHistoryLimit: {{ .Values.controlPlane.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "omni-connect.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: control-plane
+  strategy:
+    type: {{ .Values.controlPlane.strategy.type }}
+    {{- with .Values.controlPlane.strategy.rollingUpdate }}
+    rollingUpdate:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+  template:
+    metadata:
+      labels:
+        {{- include "omni-connect.selectorLabels" . | nindent 8 }}
+        {{- with .Values.commonLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        app.kubernetes.io/component: control-plane
+      annotations:
+        {{- if .Values.controlPlane.internalApi.tls.enabled }}
+        omni.cast.ai/internal-api-cert-generation: {{ .Values.controlPlane.internalApi.tls.certGeneration | quote }}
+        {{- end }}
+        {{- with .Values.controlPlane.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.clusterAgent.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.controlPlane.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.controlPlane.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.controlPlane.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            - name: LOG_LEVEL
+              value: {{ .Values.controlPlane.logLevel | quote }}
+            {{- if .Values.controlPlane.workloadIdentity.providerName }}
+            - name: OMNINET_WIF_PROVIDER
+              value: {{ .Values.controlPlane.workloadIdentity.providerName | quote }}
+            - name: OMNINET_GCP_PROJECT_ID
+              value: {{ .Values.controlPlane.workloadIdentity.projectId | quote }}
+            {{- end }}
+            {{- if .Values.controlPlane.workloadIdentity.imagePullServiceAccount }}
+            - name: OMNINET_WIF_IMAGE_PULL_SA
+              value: {{ .Values.controlPlane.workloadIdentity.imagePullServiceAccount | quote }}
+            {{- end }}
+            {{- if .Values.controlPlane.workloadIdentity.tenantId }}
+            - name: OMNINET_WIF_TENANT_ID
+              value: {{ .Values.controlPlane.workloadIdentity.tenantId | quote }}
+            {{- end }}
+            {{- if .Values.controlPlane.workloadIdentity.aws }}
+            - name: OMNINET_WIF_AWS
+              value: "true"
+            {{- end }}
+            - name: OMNINET_MACHINE_KEY_SECRET_NAME
+              value: omni-controlplane-machine-key
+            - name: OMNINET_BOOTSTRAP_SA_NAME
+              value: omni-edge-bootstrap
+            {{- if .Values.omninet.kubeletAWS.nodeRoleARN }}
+            - name: OMNINET_KUBELET_AWS_NODE_ROLE_ARN
+              value: {{ .Values.omninet.kubeletAWS.nodeRoleARN | quote }}
+            {{- end }}
+            {{- if .Values.omninet.kubeletAWS.clusterName }}
+            - name: OMNINET_KUBELET_AWS_CLUSTER_NAME
+              value: {{ .Values.omninet.kubeletAWS.clusterName | quote }}
+            {{- end }}
+            {{- if .Values.omninet.kubeletAWS.servingSigner }}
+            - name: OMNINET_KUBELET_SERVING_SIGNER
+              value: {{ .Values.omninet.kubeletAWS.servingSigner | quote }}
+            {{- end }}
+            - name: OMNINET_SERVICE_ACCOUNT_NAME
+              value: {{ include "omni-connect.serviceAccountName" . | quote }}
+            {{- if .Values.omninet.nodeLocalDNS.enabled }}
+            - name: OMNINET_NODE_LOCAL_DNS_IP
+              value: {{ .Values.omninet.nodeLocalDNS.localIP | quote }}
+            {{- end }}
+            - name: OMNINET_LISTEN_ADDR
+              value: ":{{ .Values.controlPlane.ports.noise }}"
+            - name: OMNINET_ADMIN_LISTEN_ADDR
+              value: "127.0.0.1:{{ .Values.controlPlane.ports.admin }}"
+            - name: OMNINET_METRICS_ADDR
+              value: ":{{ .Values.controlPlane.ports.metrics }}"
+            - name: OMNINET_INTERNAL_LISTEN_ADDR
+              value: ":{{ .Values.controlPlane.ports.internal }}"
+            - name: OMNINET_INTERNAL_API_AUDIENCE
+              value: {{ .Values.controlPlane.internalApi.audience | quote }}
+            {{- if .Values.controlPlane.internalApi.tls.enabled }}
+            - name: OMNINET_INTERNAL_TLS_CERT_FILE
+              value: /var/run/secrets/omni-controlplane-internal-tls/tls.crt
+            - name: OMNINET_INTERNAL_TLS_KEY_FILE
+              value: /var/run/secrets/omni-controlplane-internal-tls/tls.key
+            {{- end }}
+            {{- if .Values.controlPlane.databaseUrl }}
+            - name: DATABASE_URL
+              value: {{ .Values.controlPlane.databaseUrl | quote }}
+            {{- else if .Values.controlPlane.databaseUrlSecretRef }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.controlPlane.databaseUrlSecretRef }}
+                  key: DATABASE_URL
+            {{- else if .Values.controlPlane.postgres.enabled }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "omni-connect.postgresName" . }}
+                  key: DATABASE_URL
+            {{- else }}
+            {{- fail "one of controlPlane.databaseUrl, controlPlane.databaseUrlSecretRef or controlPlane.postgres.enabled must be provided" }}
+            {{- end }}
+            {{- if .Values.controlPlane.adminApi.enabled }}
+            - name: OMNINET_ADMIN_API_ENABLED
+              value: "true"
+            - name: OMNINET_ADMIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (include "omni-connect.adminApiKeySecretName" .) .Values.controlPlane.adminApi.existingSecret }}
+                  key: adminApiKey
+            {{- end }}
+            - name: OMNINET_CIDR
+              value: {{ .Values.omninet.cidr | quote }}
+            {{- if .Values.omninet.virtualNodes }}
+            - name: OMNINET_VIRTUAL_NODES
+              value: "true"
+            {{- end }}
+          {{- range $key, $value := .Values.controlPlane.extraEnv }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+          {{- end }}
+          image: "{{ .Values.clusterAgent.image.repository }}:{{ .Values.clusterAgent.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.clusterAgent.image.pullPolicy }}
+          name: omni-controlplane
+          args: ["controlplane"]
+          ports:
+            - containerPort: {{ .Values.controlPlane.ports.noise }}
+              name: noise
+              protocol: TCP
+            - containerPort: {{ .Values.controlPlane.ports.admin }}
+              name: admin
+              protocol: TCP
+            - containerPort: {{ .Values.controlPlane.ports.metrics }}
+              name: metrics
+              protocol: TCP
+            - containerPort: {{ .Values.controlPlane.ports.internal }}
+              name: internal
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: noise
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: noise
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: noise
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.controlPlane.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.controlPlane.securityContext | nindent 12 }}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          {{- if .Values.controlPlane.internalApi.tls.enabled }}
+          volumeMounts:
+            - name: controlplane-internal-tls
+              mountPath: /var/run/secrets/omni-controlplane-internal-tls
+              readOnly: true
+          {{- end }}
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        {{- toYaml .Values.controlPlane.podSecurityContext | nindent 8 }}
+      serviceAccountName: {{ include "omni-connect.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 30
+      {{- if .Values.controlPlane.internalApi.tls.enabled }}
+      volumes:
+        - name: controlplane-internal-tls
+          secret:
+            secretName: {{ include "omni-connect.controlPlaneInternalTLSSecretName" . }}
+      {{- end }}
+{{- end }}

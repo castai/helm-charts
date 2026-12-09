@@ -1,0 +1,454 @@
+# -- Create the release namespace. Off by default: the installer usually
+# creates it, and -n with --create-namespace covers helm installs.
+createNamespace: false
+
+# -- Pre-delete hook that removes the runtime-created OmninetNode CRs (and
+# their pods, gateway services and key secrets) when the release is
+# uninstalled. Without it the leftovers survive: the agent that would clean
+# them up is deleted by the same uninstall.
+cleanup:
+  enabled: true
+
+# -- Override the chart name used in resource names.
+nameOverride: ""
+
+# -- Override the fully qualified resource name.
+fullnameOverride: ""
+
+# commonLabels -- Labels to add to all resources.
+commonLabels: {}
+
+# commonAnnotations -- Annotations to add to all resources.
+commonAnnotations: {}
+
+# -- Shared Cast AI API settings. Setting castai.apiUrl enables delivery of backend-labelled
+# native join commands and periodic cluster status reports. Leave it empty for standalone use.
+castai:
+  # -- CAST AI API base URL. Set to enable backend-labelled join-command delivery.
+  apiUrl: ""
+  # -- Organization that owns the edge and its workflow.
+  organizationID: ""
+  # -- Cluster to which the edge will be joined.
+  clusterID: ""
+  # -- Optional API token. If supplied and the relay is enabled, Helm creates
+  # an Opaque Kubernetes Secret containing CASTAI_AGENT_TOKEN. Do not commit real tokens.
+  apiKey: ""
+  # -- Name of an existing Kubernetes Secret containing CASTAI_AGENT_TOKEN.
+  # apiKey and apiKeySecretRef are intentionally mutually exclusive; use one approach.
+  apiKeySecretRef: ""
+
+# -- Set when omni-connect is installed alongside the CAST AI cluster-controller: its cluster
+# actions are how omni-provisioner creates and deletes the join requests of native edges.
+clusterController:
+  enabled: true
+  # -- Service account of the CAST AI cluster-controller.
+  serviceAccountName: castai-cluster-controller
+  # -- Namespace of the CAST AI cluster-controller.
+  serviceAccountNamespace: castai-agent
+
+# -- The cloud-side agent: the reconcile controllers.
+clusterAgent:
+  # -- Replica count. The reconcile controllers run under leader election.
+  replicaCount: 1
+
+  # -- Logging level used by the controllers.
+  logLevel: "info"
+
+  image:
+    repository: ghcr.io/castai/images/omni-cluster-agent
+    # -- Overrides the image tag whose default is the chart appVersion.
+    tag: ""
+    # -- The image pull policy.
+    pullPolicy: IfNotPresent
+
+  # -- Image pull secrets for the cluster agent pod.
+  imagePullSecrets: []
+
+  # -- Extra annotations to add to the pod.
+  podAnnotations: {}
+
+  # -- Node selector for the cluster agent pod.
+  nodeSelector: {}
+
+  # -- Tolerations for the cluster agent pod.
+  tolerations: []
+
+  # -- Affinity for the cluster agent pod.
+  affinity: {}
+
+  ports:
+    metrics: 8080
+    healthz: 8081
+    pprof: 8082
+
+  # -- Expose pprof on every Pod interface for remote collectors. When false,
+  # pprof listens on 127.0.0.1 only.
+  pprof:
+    remote: false
+    # -- NetworkPolicy peers allowed to reach pprof when remote is true.
+    # Required for remote mode; use namespace/pod selectors for specific collectors.
+    allowedFrom: []
+
+  # -- Deployment settings.
+  progressDeadlineSeconds: 600
+  revisionHistoryLimit: 10
+  extraArgs: {}
+  extraEnv: {}
+
+  # -- Cluster agent container resources.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+  # -- Pod security context.
+  podSecurityContext:
+    fsGroup: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+  # -- Container security context.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+
+  serviceAccount:
+    # -- Specifies whether a service account should be created.
+    create: true
+    # -- Annotations to add to the service account.
+    annotations: {}
+    # -- The name of the service account to use.
+    # If not set and create is true, a name is generated using the fullname template.
+    name: "omni-connect"
+
+# -- The omninet control plane: the Noise service the node agents and edge
+# nodes talk to. A separate deployment (omni-controlplane) of the same
+# cluster-agent image running the "controlplane" subcommand, scaled
+# independently of the reconcile controllers because it is exposed to the
+# outside world.
+controlPlane:
+  # -- Replica count. The control plane is the entry point every edge node
+  # needs, so it runs with redundancy by default; replicas share the
+  # database and the machine key secret.
+  replicaCount: 2
+
+  # -- Extra annotations to add to the pod.
+  podAnnotations: {}
+
+  # -- Node selector for the control plane pod.
+  nodeSelector: {}
+
+  # -- Tolerations for the control plane pod.
+  tolerations: []
+
+  # -- Affinity for the control plane pod.
+  affinity: {}
+
+  # -- Deployment settings. RollingUpdate keeps at least the previous
+  # replica count available, so edges never lose every control plane
+  # endpoint at once.
+  progressDeadlineSeconds: 600
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  extraEnv: {}
+
+  # -- Control plane container resources.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+  # -- Pod security context.
+  podSecurityContext:
+    fsGroup: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+  # -- Container security context.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+
+  # -- Enable the omninet control plane (deployment, service and postgres).
+  # The agent always loads the control plane config at startup, so this
+  # stays on unless you run the control plane elsewhere.
+  enabled: true
+  # -- Postgres connection string used by the control plane, e.g. postgres://user:pass@host:5432/omninet?sslmode=disable
+  databaseUrl: ""
+  # -- Postgres connection string from an existing secret.
+  # -- databaseUrl and databaseUrlSecretRef are mutually exclusive
+  # The referenced secret must provide the token in .data["DATABASE_URL"].
+  databaseUrlSecretRef: ""
+  # -- Built-in single-pod PostgreSQL for the control plane. Used when neither
+  # -- databaseUrl nor databaseUrlSecretRef is set.
+  postgres:
+    # -- Deploy a builtin postgres StatefulSet.
+    enabled: true
+    # -- Postgres image.
+    image: "postgres:17-alpine"
+    # -- Postgres superuser name. Use a password manager or secret for production.
+    user: postgres
+    # -- Postgres superuser password. Change for production deployments.
+    password: postgres
+    # -- Database name used by the control plane.
+    database: omninet
+    # -- sslmode in the generated DATABASE_URL. The built-in postgres does not
+    # -- serve TLS, so "disable" is the only value that works with it; use an
+    # -- external database with databaseUrl/databaseUrlSecretRef and verify-full for TLS.
+    sslmode: disable
+    persistence:
+      # -- Persist postgres data on a PersistentVolume. Disable for ephemeral dev installs.
+      enabled: true
+      # -- Size of the postgres data volume.
+      size: 1Gi
+      # -- Storage class for the postgres data volume. Empty = cluster default.
+      storageClass: ""
+    service:
+      # -- Postgres service port.
+      port: 5432
+    # -- Postgres container resources.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+  # -- The control plane admin API and UI. Disabled by default - the admin
+  # -- API is mostly needed for e2e tests and debugging.
+  adminApi:
+    enabled: false
+    # -- Explicit admin API key. A random one is generated when empty.
+    apiKey: ""
+  # -- The internal API the cluster agent calls, authenticated with its
+  # -- projected service account token.
+  internalApi:
+    # -- Token audience: the API rejects tokens issued for any other audience.
+    audience: omni-controlplane
+    tls:
+      # -- Serve the internal API over CA-verified HTTPS. Disable only as an
+      # explicit compatibility rollback while upgrading custom deployments.
+      enabled: true
+      # -- Validity of generated internal CA and serving certificates, in days.
+      certValidityDuration: 3650
+      # -- Increment to rotate the internal CA and serving certificate together.
+      certGeneration: 1
+  # -- Workload identity for edge nodes. For GKE-backed control planes set
+  # -- providerName (and projectId): the full name of the workload identity
+  # -- pool provider created for this cluster's issuer, e.g.
+  # -- //iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/<pool>/providers/<provider>.
+  # -- For AKS-backed control planes set tenantId: the Entra tenant the edge
+  # -- federated credentials live in. For EKS set aws: the edge exchanges
+  # -- service account tokens for eks.amazonaws.com/role-arn roles at STS.
+  # -- Any being set enables the edge metadata proxy and its token minting;
+  # -- empty disables both.
+  workloadIdentity:
+    providerName: ""
+    # -- The GCP project id, served through the metadata API to pods.
+    projectId: ""
+    # -- Service account (namespace/name) the control plane mints the
+    # node-level image pull token for: the identity the edge kubelet's
+    # credential provider falls back to when a workload's own service
+    # account carries no workload identity annotation. Its
+    # iam.gke.io/gcp-service-account annotation must point at a GCP service
+    # account with the registry reader role. Empty disables the fallback,
+    # leaving only per-workload annotated service accounts able to pull.
+    imagePullServiceAccount: ""
+    # -- The Entra tenant id for AKS workload identity (tenant-guid).
+    tenantId: ""
+    # -- Enable AWS (EKS) workload identity: service accounts with the
+    # -- eks.amazonaws.com/role-arn annotation federate at STS.
+    aws: false
+    # -- Use an existing secret instead of generating one. Must contain the
+    # key in .data["adminApiKey"]. Mutually exclusive with apiKey.
+    existingSecret: ""
+  # -- Logging level used by the control plane.
+  logLevel: "info"
+  # -- Container listening ports. These can differ from the Service ports.
+  ports:
+    noise: 8443
+    admin: 8090
+    metrics: 8080
+    # -- Internal API port the cluster agent calls instead of the database.
+    internal: 8091
+  service:
+    # -- Ports shared by the public and private Services. Named target ports
+    # map them to the corresponding controlPlane.ports container entries.
+    ports:
+      noise: 443
+    public:
+      # -- Create the public control-plane Service.
+      enabled: true
+      type: LoadBalancer
+      # -- externalTrafficPolicy for the service ("Local" or "Cluster"). Local
+      # keeps the client source IP and routes LoadBalancer traffic only to nodes
+      # running control plane pods, instead of spraying it cluster-wide.
+      externalTrafficPolicy: ""
+      # -- Annotations to add to the public Service.
+      annotations: {}
+      # -- NodePort for the noise port when type is NodePort.
+      nodePort: 30443
+    private:
+      # -- Create the private control-plane Service.
+      enabled: false
+      # -- Private Service type.
+      type: LoadBalancer
+      # -- externalTrafficPolicy for the private Service ("Local" or "Cluster").
+      externalTrafficPolicy: ""
+      # -- Annotations for the private Service. Set provider-specific internal
+      # load balancer annotations when the provider requires them.
+      annotations: {}
+      # -- NodePort for the noise port when type is NodePort.
+      # Zero lets Kubernetes allocate the port automatically.
+      nodePort: 30444
+  # -- URL of an externally deployed control plane. Leave empty when this chart
+  # deploys the control plane and uses public or private Services.
+  url: ""
+
+# -- The omninet data plane: edge nodes, gateways and the node agents
+# -- the cluster agent provisions on cloud nodes.
+omninet:
+  # -- Create a ResourceQuota that lets node-local DNS use the
+  # system-node-critical priority class in this
+  # namespace. GKE and other managed clusters reject such pods in any
+  # namespace without one. The quota is scoped to that class and limits
+  # nothing else.
+  priorityClassQuota: true
+  # -- Number of WireGuard gateway agents: the replica count of the gateway
+  # StatefulSet. Two or more gives edge nodes a hot-standby gateway. The
+  # scheduler places them on distinct cloud nodes (one per host); an
+  # unschedulable gateway stays Pending and a cluster autoscaler can
+  # resolve it by adding a node.
+  gatewayCount: 2
+  # -- PodDisruptionBudget guarding the gateway agent pods against
+  # voluntary disruptions (node drains). minAvailable is an absolute
+  # number; unset (empty) derives gatewayCount - 1, so exactly one gateway
+  # may be disrupted at a time, whatever the fleet size. Set it explicitly
+  # to pin a different floor.
+  gatewayPodDisruptionBudget:
+    enabled: true
+    minAvailable:
+  # -- Per-gateway load balancer services (one per gateway, UDP 51820+).
+  gatewayLB:
+    enabled: true
+  # -- Virtual nodes: run a forwarding pod per edge node and join the edge
+  # -- kubelet with the pod IP as its node IP. The fallback for managed
+  # -- control planes that cannot dial kubelets on fabric addresses
+  # -- (100.64.0.0/10): exec, logs and port-forward reach the pod instead,
+  # -- which forwards to the edge kubelet over the mesh. NodePort and
+  # -- host-network services on the edge become unreachable through the
+  # -- node IP; pod-to-pod traffic is unaffected.
+  virtualNodes: false
+  # -- Cloud network ranges behind the gateways (the VPC CIDR on EKS).
+  # Fabric traffic addressed there is forwarded un-NAT-ed: the cloud routes
+  # the fabric range back, so an asymmetric gateway return must keep its
+  # original source address. Empty keeps the SNAT-everything behaviour.
+  cloudCIDRs: ""
+  # -- EKS hybrid-node identity: the control plane assumes the edge node role
+  # -- and hands the edge's kubelet proxy a presigned STS token, which the
+  # -- role's EC2 access entry maps to system:node:<node name> in
+  # -- system:nodes. The Node authorizer and NodeRestriction then scope every
+  # -- edge to its own node, exactly like a cloud kubelet, so the edge never
+  # -- needs the API server to accept a kubelet certificate. Node names must
+  # -- be valid STS session names: 2-64 characters of [A-Za-z0-9_+=,.@-].
+  kubeletAWS:
+    # -- IAM role of the edge nodes. Empty leaves the edge on kubelet
+    # -- certificates, which only clusters that honor them (not EKS) accept.
+    nodeRoleARN: ""
+    clusterName: ""
+    # -- Signer the edge requests its kubelet serving certificate through
+    # -- on EKS (beta.eks.amazonaws.com/app-serving): EKS never issues the
+    # -- standard kubelet-serving certificates for non-hybrid nodes.
+    servingSigner: ""
+  # -- STUN server list forwarded to the node agents (comma-separated).
+  # Empty keeps the agent defaults. "none" disables STUN discovery: on clouds
+  # whose node IPs are NAT'd the STUN-derived candidate is unroutable, and
+  # the gateway load balancer is the only working public endpoint.
+  stunServers: ""
+  # -- Pre-auth key for gateway nodes. Prefer preAuthKeySecretRef in production.
+  preAuthKey: ""
+  # -- Secret holding the pre-auth key for gateway nodes.
+  preAuthKeySecretName: "omni-preauth-key"
+  preAuthKeySecretKey: "preAuthKey"
+  # -- Where the cloud-side agent stores the omninet keys.
+  keysDir: "/etc/omninet"
+  # -- Name of the fabric ConfigMap the node agents watch.
+  fabricConfigMapName: "omninet-fabric"
+  # -- Geneve VNI used across the fabric.
+  geneveVNI: 9999
+  # -- Secret holding the gateway pre-auth key.
+  gatewayPreAuthKeySecretName: "omni-gateway-preauth-key"
+  # -- CIDR range used for omninet node address allocation. On EKS it must
+  # -- live inside a VPC subnet routed to the gateways: the managed API
+  # -- server only reaches kubelets at VPC addresses.
+  cidr: "100.127.0.0/16"
+  nodeAgent:
+    image:
+      repository: ghcr.io/castai/images/omni-node-agent
+      tag: ""
+      pullPolicy: IfNotPresent
+    # Host-network ports: the worker and the gateway agents can share a
+    # host, so their listeners must never collide.
+    ports:
+      workerHealth: 18080
+      workerMetrics: 18082
+      gatewayHealth: 18081
+      gatewayMetrics: 18083
+    # A dormant worker retakes its host as soon as no gateway pod runs there
+    # and none is waiting to be scheduled. This bounds the wait when a
+    # replacement gateway pod stays unschedulable.
+    workerWakeGrace: 3m
+    terminationGracePeriodSeconds: 30
+    # Extra labels/annotations for the agent pods (StatefulSet and
+    # DaemonSet alike).
+    podLabels: {}
+    podAnnotations: {}
+    # Placement: both workloads tolerate control-plane nodes by default.
+    nodeSelector: {}
+    tolerations: []
+    nodeAffinity: {}
+    podAntiAffinity: {}
+    extraEnv: []
+    podSecurityContext: {}
+    securityContext:
+      # Privileged on both roles: NET_ADMIN plus hostNetwork covers links,
+      # routes, neighbours and iptables, but not sysctls - the container
+      # runtime mounts /proc/sys read-only for any non-privileged container.
+      privileged: true
+    gatewayResources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    workerResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+  # -- Local-path dynamic storage on edge nodes: a StorageClass of the same
+  # name that provisions a directory per volume on the node the pod lands
+  # on, for workloads that need a PVC (model caches, scratch data).
+  localPath:
+    enabled: true
+    image: "rancher/local-path-provisioner:v0.0.37"
+    helperImage: "busybox"
+    storageClassName: local-path
+    basePath: /var/local-path-provisioner
+  # -- NodeLocal DNSCache on edge nodes. Edge kubelets point pods at localIP,
+  # so lookups are answered from a per-node cache instead of crossing the
+  # tunnel to CoreDNS in the main cluster on every query. Keep it on the
+  # link-local address.
+  nodeLocalDNS:
+    enabled: true
+    image: "registry.k8s.io/dns/k8s-dns-node-cache:1.26.7"
+    localIP: "169.254.20.10"
+    clusterDomain: "cluster.local"
+    # Cluster DNS service IP queried for the cluster domain. Empty looks up
+    # kube-system/kube-dns at install time; set it for `helm template`.
+    upstreamIP: ""
+    healthPort: 18082

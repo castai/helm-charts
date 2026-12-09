@@ -1,0 +1,50 @@
+{{- /*
+When omni-connect is installed along with the cluster controller
+this chart needs to extend the CastAI cluster controller permissions so that the
+Omni provisioner can manage the JoinRequest resources.
+*/}}
+{{- if .Values.clusterController.enabled }}
+{{- $name := include "omni-connect.resourceName" (dict "root" . "name" "omni-cluster-controller") }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+rules:
+  # The cluster-controller executes omni-provisioner's cluster actions, which create and
+  # delete the join requests of native edges. get and patch cover the create handler's
+  # already-exists path: it reads the live object and merge-patches the drift.
+  - apiGroups:
+      - omni.cast.ai
+    resources:
+      - joinrequests
+    verbs:
+      - create
+      - delete
+      - get
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.clusterController.serviceAccountName }}
+    namespace: {{ .Values.clusterController.serviceAccountNamespace }}
+{{- end }}

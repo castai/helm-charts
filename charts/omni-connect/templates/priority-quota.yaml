@@ -1,0 +1,18 @@
+{{- if and .Values.omninet.priorityClassQuota .Values.omninet.nodeLocalDNS.enabled }}
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-system-critical-pods") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  hard:
+    pods: "1G"
+  scopeSelector:
+    matchExpressions:
+      - operator: In
+        scopeName: PriorityClass
+        values:
+          - system-node-critical
+{{- end }}

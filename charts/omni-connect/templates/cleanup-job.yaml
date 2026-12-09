@@ -1,0 +1,50 @@
+{{- /*
+The Job's ServiceAccount and RBAC are generated with the cluster agent RBAC
+in omni-cluster-agent-rbac.yaml.
+*/}}
+{{- if .Values.cleanup.enabled }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-cleanup") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-delete-policy": before-hook-creation, hook-succeeded
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-cleanup") }}
+      {{- with .Values.clusterAgent.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: cleanup
+          image: "{{ .Values.clusterAgent.image.repository }}:{{ .Values.clusterAgent.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.clusterAgent.image.pullPolicy }}
+          args: ["cleanup"]
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            - name: CLEANUP_DEPLOYMENT_NAME
+              value: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-cluster-agent") }}
+            {{- if .Values.controlPlane.enabled }}
+            - name: CLEANUP_CONTROLPLANE_DEPLOYMENT_NAME
+              value: {{ include "omni-connect.controlPlaneDeploymentName" . }}
+            {{- end }}
+            - name: OMNINET_PRE_AUTH_KEY_SECRET_NAME
+              value: {{ .Values.omninet.preAuthKeySecretName | quote }}
+            - name: OMNINET_MACHINE_KEY_SECRET_NAME
+              value: omni-controlplane-machine-key
+            - name: CLEANUP_POSTGRES_PVC_PREFIX
+              value: data-{{ include "omni-connect.postgresName" . }}
+{{- end }}

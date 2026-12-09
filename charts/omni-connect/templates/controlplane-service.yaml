@@ -1,0 +1,61 @@
+{{- if .Values.controlPlane.enabled }}
+{{- if .Values.controlPlane.service.public.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "omni-connect.controlPlanePublicServiceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.controlPlane.service.public.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.controlPlane.service.public.type }}
+  selector:
+    {{- include "omni-connect.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+  {{- if .Values.controlPlane.service.public.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ .Values.controlPlane.service.public.externalTrafficPolicy }}
+  {{- end }}
+  ports:
+    - name: noise
+      port: {{ .Values.controlPlane.service.ports.noise }}
+      targetPort: noise
+      protocol: TCP
+      {{- if eq .Values.controlPlane.service.public.type "NodePort" }}
+      nodePort: {{ .Values.controlPlane.service.public.nodePort }}
+      {{- end }}
+{{- end }}
+{{- if .Values.controlPlane.service.private.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "omni-connect.controlPlanePrivateServiceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.controlPlane.service.private.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.controlPlane.service.private.type }}
+  selector:
+    {{- include "omni-connect.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+  {{- if .Values.controlPlane.service.private.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ .Values.controlPlane.service.private.externalTrafficPolicy }}
+  {{- end }}
+  ports:
+    - name: noise
+      port: {{ .Values.controlPlane.service.ports.noise }}
+      targetPort: noise
+      protocol: TCP
+      {{- if and (eq .Values.controlPlane.service.private.type "NodePort") .Values.controlPlane.service.private.nodePort }}
+      nodePort: {{ .Values.controlPlane.service.private.nodePort }}
+      {{- end }}
+{{- end }}
+{{- end }}

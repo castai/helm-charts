@@ -1,0 +1,227 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-cluster-agent") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  progressDeadlineSeconds: {{ .Values.clusterAgent.progressDeadlineSeconds }}
+  replicas: {{ .Values.clusterAgent.replicaCount }}
+  revisionHistoryLimit: {{ .Values.clusterAgent.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "omni-connect.selectorLabels" . | nindent 6 }}
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        {{- include "omni-connect.labels" . | nindent 8 }}
+      annotations:
+        {{- if and .Values.controlPlane.enabled .Values.controlPlane.internalApi.tls.enabled }}
+        omni.cast.ai/internal-api-cert-generation: {{ .Values.controlPlane.internalApi.tls.certGeneration | quote }}
+        {{- end }}
+        {{- with .Values.clusterAgent.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.clusterAgent.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.clusterAgent.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.clusterAgent.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.clusterAgent.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            {{- if .Values.controlPlane.enabled }}
+            - name: OMNINET_CONTROLPLANE_API_URL
+              value: {{ printf "%s://%s.%s.svc:%d" (ternary "https" "http" .Values.controlPlane.internalApi.tls.enabled) (include "omni-connect.controlPlaneAPIServiceName" .) .Release.Namespace (int .Values.controlPlane.ports.internal) | quote }}
+            - name: OMNINET_CONTROLPLANE_API_TOKEN_FILE
+              value: /var/run/secrets/omni-controlplane/token
+            {{- if .Values.controlPlane.internalApi.tls.enabled }}
+            - name: OMNINET_CONTROLPLANE_API_CA_CERT_FILE
+              value: /var/run/secrets/omni-controlplane-ca/ca.crt
+            {{- end }}
+            {{- end }}
+            - name: CHART_VERSION
+              value: {{ .Chart.Version | quote }}
+            - name: CASTAI_AGENT_NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.clusterAgent.logLevel | quote }}
+            {{- if .Values.castai.apiUrl }}
+            - name: CASTAI_API_URL
+              value: {{ .Values.castai.apiUrl | quote }}
+            - name: CASTAI_ORGANIZATION_ID
+              value: {{ required "castai.organizationID is required when the Cast AI API is configured" .Values.castai.organizationID | quote }}
+            - name: CASTAI_CLUSTER_ID
+              value: {{ required "castai.clusterID is required when the Cast AI API is configured" .Values.castai.clusterID | quote }}
+            - name: CASTAI_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ if .Values.castai.apiKey }}{{ include "omni-connect.fullname" . }}{{ else }}{{ required "castai.apiKeySecretRef must name an existing Cast AI secret" .Values.castai.apiKeySecretRef }}{{ end }}
+                  key: CASTAI_AGENT_TOKEN
+            {{- end }}
+            - name: KUBERNETES_METRICS_BIND_ADDRESS
+              value: ":{{ .Values.clusterAgent.ports.metrics }}"
+            - name: KUBERNETES_HEALTH_PROBE_BIND_ADDRESS
+              value: ":{{ .Values.clusterAgent.ports.healthz }}"
+            - name: KUBERNETES_PPROF_BIND_ADDRESS
+              value: "{{ if .Values.clusterAgent.pprof.remote }}:{{ else }}127.0.0.1:{{ end }}{{ .Values.clusterAgent.ports.pprof }}"
+          {{- range $key, $value := .Values.clusterAgent.extraEnv }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+          {{- end }}
+            {{- $controlURL := .Values.controlPlane.url }}
+            {{- if and (eq $controlURL "") .Values.controlPlane.enabled }}
+            {{- $controlURL = printf "http://%s.%s.svc.cluster.local:%v" (include "omni-connect.controlPlaneClusterServiceName" .) .Release.Namespace .Values.controlPlane.service.ports.noise }}
+            {{- end }}
+            - name: OMNINET_CONTROL_URL
+              value: {{ $controlURL | quote }}
+            {{- if .Values.omninet.preAuthKey }}
+            - name: OMNINET_PRE_AUTH_KEY
+              value: {{ .Values.omninet.preAuthKey | quote }}
+            {{- end }}
+            {{- if .Values.omninet.preAuthKeySecretName }}
+            - name: OMNINET_PRE_AUTH_KEY_SECRET_NAME
+              value: {{ .Values.omninet.preAuthKeySecretName | quote }}
+            - name: OMNINET_PRE_AUTH_KEY_SECRET_KEY
+              value: {{ .Values.omninet.preAuthKeySecretKey | quote }}
+            {{- end }}
+            - name: OMNINET_KEYS_DIR
+              value: {{ .Values.omninet.keysDir | quote }}
+            - name: OMNINET_IMAGE_REPOSITORY
+              value: {{ .Values.omninet.nodeAgent.image.repository | quote }}
+            - name: OMNINET_IMAGE_TAG
+              value: {{ .Values.omninet.nodeAgent.image.tag | default .Chart.AppVersion | quote }}
+            {{- if .Values.omninet.stunServers }}
+            - name: OMNINET_STUN_SERVERS
+              value: {{ .Values.omninet.stunServers | quote }}
+            {{- end }}
+            - name: OMNINET_GATEWAY_COUNT
+              value: {{ .Values.omninet.gatewayCount | quote }}
+            - name: OMNINET_GATEWAY_STATEFULSET_NAME
+              value: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-gateway") | quote }}
+            - name: OMNINET_GATEWAY_LB_ENABLED
+              value: {{ .Values.omninet.gatewayLB.enabled | quote }}
+          {{- if .Values.controlPlane.enabled }}
+            - name: OMNINET_MACHINE_KEY_SECRET_NAME
+              value: omni-controlplane-machine-key
+            - name: OMNINET_CONTROLPLANE_SERVICE_PORT
+              value: {{ .Values.controlPlane.service.ports.noise | quote }}
+            {{- if .Values.controlPlane.service.public.enabled }}
+            - name: OMNINET_CONTROLPLANE_SERVICE_NAME
+              value: {{ include "omni-connect.controlPlanePublicServiceName" . }}
+            {{- end }}
+            {{- if .Values.controlPlane.url }}
+            - name: OMNINET_JOIN_CONTROL_URL
+              value: {{ .Values.controlPlane.url | quote }}
+            {{- end }}
+            {{- if .Values.controlPlane.service.private.enabled }}
+            - name: OMNINET_CONTROLPLANE_PRIVATE_SERVICE_NAME
+              value: {{ include "omni-connect.controlPlanePrivateServiceName" . }}
+            {{- end }}
+          {{- end }}
+            - name: OMNINET_CIDR
+              value: {{ .Values.omninet.cidr | quote }}
+            {{- if .Values.omninet.cloudCIDRs }}
+            - name: OMNINET_CLOUD_CIDRS
+              value: {{ .Values.omninet.cloudCIDRs | quote }}
+            {{- end }}
+            {{- if .Values.omninet.virtualNodes }}
+            - name: OMNINET_VIRTUAL_NODES
+              value: "true"
+            {{- end }}
+          image: "{{ .Values.clusterAgent.image.repository }}:{{ .Values.clusterAgent.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.clusterAgent.image.pullPolicy }}
+          name: omni-cluster-agent
+          {{- range $key, $value := .Values.clusterAgent.extraArgs }}
+          args:
+            - "--{{ $key }}={{ $value }}"
+          {{- end }}
+          ports:
+            - containerPort: {{ .Values.clusterAgent.ports.metrics }}
+              name: metrics
+              protocol: TCP
+            - containerPort: {{ .Values.clusterAgent.ports.healthz }}
+              name: healthz
+              protocol: TCP
+            {{- if .Values.clusterAgent.pprof.remote }}
+            - containerPort: {{ .Values.clusterAgent.ports.pprof }}
+              name: pprof
+              protocol: TCP
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: healthz
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: healthz
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.clusterAgent.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.clusterAgent.securityContext | nindent 12 }}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          {{- if .Values.controlPlane.enabled }}
+          volumeMounts:
+            - name: controlplane-token
+              mountPath: /var/run/secrets/omni-controlplane
+              readOnly: true
+            {{- if .Values.controlPlane.internalApi.tls.enabled }}
+            - name: controlplane-internal-ca
+              mountPath: /var/run/secrets/omni-controlplane-ca
+              readOnly: true
+            {{- end }}
+          {{- end }}
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        {{- toYaml .Values.clusterAgent.podSecurityContext | nindent 8 }}
+      serviceAccountName: {{ include "omni-connect.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 30
+      {{- if .Values.controlPlane.enabled }}
+      volumes:
+        - name: controlplane-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: {{ .Values.controlPlane.internalApi.audience | quote }}
+                  expirationSeconds: 3600
+                  path: token
+        {{- if .Values.controlPlane.internalApi.tls.enabled }}
+        - name: controlplane-internal-ca
+          configMap:
+            name: {{ include "omni-connect.controlPlaneInternalTLSCAConfigMapName" . }}
+        {{- end }}
+      {{- end }}

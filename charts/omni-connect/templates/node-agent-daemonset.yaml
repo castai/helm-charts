@@ -1,0 +1,144 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-node-agent") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: omni-node-agent
+      omninet-castai.io/worker: "true"
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: omni-node-agent
+        omninet-castai.io/worker: "true"
+        {{- include "omni-connect.labels" . | nindent 8 }}
+        {{- with .Values.omninet.nodeAgent.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.omninet.nodeAgent.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: omni-worker-agent
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: {{ .Values.omninet.nodeAgent.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.omninet.nodeAgent.podSecurityContext | nindent 8 }}
+      # Every cloud node runs the worker, gateway hosts included: there the
+      # agent stands down while a gateway pod holds the host and takes the
+      # node back when it leaves. Edge nodes run their own static agent and
+      # are excluded.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: omni.cast.ai/role
+                    operator: NotIn
+                    values:
+                      - edge
+        {{- with .Values.omninet.nodeAgent.podAntiAffinity }}
+        podAntiAffinity:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+      {{- with .Values.omninet.nodeAgent.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- else }}
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      {{- end }}
+      {{- with .Values.omninet.nodeAgent.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: agent
+          image: "{{ .Values.omninet.nodeAgent.image.repository }}:{{ .Values.omninet.nodeAgent.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.omninet.nodeAgent.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.omninet.nodeAgent.securityContext | nindent 12 }}
+          # Declared so the edge proxy forwards the metrics port for a virtual
+          # node, and so pod discovery can point Prometheus at it.
+          ports:
+            - name: health
+              containerPort: {{ .Values.omninet.nodeAgent.ports.workerHealth }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.omninet.nodeAgent.ports.workerMetrics }}
+              protocol: TCP
+          env:
+            - name: OMNI_MODE
+              value: "worker"
+            - name: OMNINET_NODE_ROLE
+              value: "cloud-node"
+            - name: OMNINET_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: OMNINET_NODE_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: OMNINET_CIDR
+              value: {{ .Values.omninet.cidr | quote }}
+            - name: OMNINET_CLOUD_CIDRS
+              value: {{ .Values.omninet.cloudCIDRs | quote }}
+            - name: OMNINET_KEYS_DIR
+              value: {{ .Values.omninet.keysDir | quote }}
+            - name: OMNINET_FABRIC_SOURCE
+              value: "configmap"
+            - name: OMNINET_FABRIC_NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+            - name: OMNINET_FABRIC_NAME
+              value: {{ .Values.omninet.fabricConfigMapName | quote }}
+            - name: OMNINET_GENEVE_VNI
+              value: {{ .Values.omninet.geneveVNI | quote }}
+            - name: OMNINET_UNDERLAY_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            # Dormancy: stand down while a gateway pod runs on this host.
+            - name: OMNINET_GATEWAY_POD_SELECTOR
+              value: "omninet-castai.io/gateway=true"
+            - name: OMNINET_GATEWAY_POD_NAMESPACE
+              value: {{ .Release.Namespace | quote }}
+            - name: OMNINET_WORKER_WAKE_GRACE
+              value: {{ .Values.omninet.nodeAgent.workerWakeGrace | quote }}
+            - name: OMNINET_HEALTH_ADDR
+              value: {{ printf "0.0.0.0:%d" (int .Values.omninet.nodeAgent.ports.workerHealth) | quote }}
+            - name: OMNINET_METRICS_ADDR
+              value: {{ printf "0.0.0.0:%d" (int .Values.omninet.nodeAgent.ports.workerMetrics) | quote }}
+            {{- if .Values.omninet.stunServers }}
+            - name: OMNINET_STUN_SERVERS
+              value: {{ .Values.omninet.stunServers | quote }}
+            {{- end }}
+            {{- with .Values.omninet.nodeAgent.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ int .Values.omninet.nodeAgent.ports.workerHealth }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ int .Values.omninet.nodeAgent.ports.workerHealth }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            {{- toYaml .Values.omninet.nodeAgent.workerResources | nindent 12 }}

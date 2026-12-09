@@ -1,0 +1,123 @@
+{{- if and .Values.controlPlane.enabled .Values.controlPlane.postgres.enabled }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "omni-connect.postgresName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.postgresLabels" . | nindent 4 }}
+type: Opaque
+stringData:
+  POSTGRES_USER: {{ .Values.controlPlane.postgres.user | quote }}
+  POSTGRES_PASSWORD: {{ .Values.controlPlane.postgres.password | quote }}
+  POSTGRES_DB: {{ .Values.controlPlane.postgres.database | quote }}
+  DATABASE_URL: {{ printf "postgres://%s:%s@%s.%s.svc.cluster.local:%d/%s?sslmode=%s"
+    .Values.controlPlane.postgres.user
+    .Values.controlPlane.postgres.password
+    (include "omni-connect.postgresName" .)
+    .Release.Namespace
+    (int .Values.controlPlane.postgres.service.port)
+    .Values.controlPlane.postgres.database
+    (.Values.controlPlane.postgres.sslmode | default "disable") | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "omni-connect.postgresName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.postgresLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "omni-connect.postgresSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: postgres
+      port: {{ .Values.controlPlane.postgres.service.port }}
+      targetPort: postgres
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "omni-connect.postgresName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.postgresLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  serviceName: {{ include "omni-connect.postgresName" . }}
+  selector:
+    matchLabels:
+      {{- include "omni-connect.postgresSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "omni-connect.postgresLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.controlPlane.postgres.image | quote }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "omni-connect.postgresName" . }}
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "omni-connect.postgresName" . }}
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "omni-connect.postgresName" . }}
+                  key: POSTGRES_DB
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+              name: postgres
+              protocol: TCP
+          startupProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - {{ .Values.controlPlane.postgres.user }}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -U
+                - {{ .Values.controlPlane.postgres.user }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.controlPlane.postgres.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      terminationGracePeriodSeconds: 30
+  {{- if .Values.controlPlane.postgres.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.controlPlane.postgres.persistence.storageClass }}
+        storageClassName: {{ .Values.controlPlane.postgres.persistence.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.controlPlane.postgres.persistence.size }}
+  {{- else }}
+      volumes:
+        - name: data
+          emptyDir: {}
+  {{- end }}
+{{- end }}

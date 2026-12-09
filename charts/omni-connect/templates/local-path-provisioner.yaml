@@ -1,0 +1,141 @@
+{{- /*
+The provisioner's ServiceAccount, ClusterRole and ClusterRoleBinding are in
+omni-node-agent-rbac.yaml with the rest of the node addons.
+*/}}
+{{- if .Values.omninet.localPath.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "omni-connect.localPathName" . }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+data:
+  config.json: |-
+    {
+      "nodePathMap": [
+        {
+          "node": "DEFAULT_PATH_FOR_NON_LISTED_NODES",
+          "paths": ["{{ .Values.omninet.localPath.basePath }}"]
+        }
+      ]
+    }
+  setup: |-
+    #!/bin/sh
+    set -eu
+    mkdir -m 0777 -p "$VOL_DIR"
+  teardown: |-
+    #!/bin/sh
+    set -eu
+    test -z "$VOL_DIR" || rm -rf "$VOL_DIR" || true
+  helperPod.yaml: |-
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: helper-pod
+    spec:
+      priorityClassName: system-node-critical
+      tolerations:
+        - key: node.kubernetes.io/disk-pressure
+          operator: Exists
+          effect: NoSchedule
+        - key: omni.cast.ai/edge
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: helper-pod
+          image: {{ .Values.omninet.localPath.helperImage | quote }}
+          imagePullPolicy: IfNotPresent
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "omni-connect.localPathName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: omni-local-path
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omni-local-path
+  template:
+    metadata:
+      labels:
+        app: omni-local-path
+    spec:
+      serviceAccountName: {{ include "omni-connect.localPathName" . }}
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - key: omni.cast.ai/edge
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: local-path-provisioner
+          image: {{ .Values.omninet.localPath.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - local-path-provisioner
+            - --debug
+            - start
+            - --config
+            - /etc/config/config.json
+            - --configmap-name
+            - {{ include "omni-connect.localPathName" . }}-config
+            - --service-account-name
+            - {{ include "omni-connect.localPathName" . }}
+            - --provisioner-name
+            - {{ include "omni-connect.localPathName" . }}
+            - --helper-image
+            - {{ .Values.omninet.localPath.helperImage | quote }}
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: CONFIG_MOUNT_PATH
+              value: /etc/config/
+          startupProbe:
+            httpGet:
+              path: /health
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/config/
+      volumes:
+        - name: config-volume
+          configMap:
+            name: {{ include "omni-connect.localPathName" . }}-config
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ .Values.omninet.localPath.storageClassName }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+provisioner: {{ include "omni-connect.localPathName" . }}
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+{{- end }}

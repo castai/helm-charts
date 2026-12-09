@@ -1,0 +1,21 @@
+{{- if and .Values.controlPlane.enabled .Values.controlPlane.adminApi.enabled (not .Values.controlPlane.adminApi.existingSecret) }}
+{{- $name := include "omni-connect.adminApiKeySecretName" . }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $name }}
+{{- $key := .Values.controlPlane.adminApi.apiKey }}
+{{- if and (not $key) $existing }}
+{{- $key = index $existing.data "adminApiKey" | b64dec }}
+{{- end }}
+{{- if not $key }}
+{{- $key = randAlphaNum 32 }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  adminApiKey: {{ $key | quote }}
+{{- end }}

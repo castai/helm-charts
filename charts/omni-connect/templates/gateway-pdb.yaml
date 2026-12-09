@@ -1,0 +1,22 @@
+{{- if and .Values.omninet.gatewayPodDisruptionBudget.enabled (gt (int .Values.omninet.gatewayCount) 0) }}
+{{- $pdb := .Values.omninet.gatewayPodDisruptionBudget }}
+{{- $minAvailable := $pdb.minAvailable }}
+{{- if kindIs "invalid" $minAvailable }}
+  {{- /* Unset derives gatewayCount - 1: exactly one gateway may be
+         disrupted at a time, whatever the fleet size. */ -}}
+  {{- $minAvailable = sub (int $.Values.omninet.gatewayCount) 1 }}
+{{- end }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-gateway-agents") }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "omni-connect.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ $minAvailable }}
+  selector:
+    matchLabels:
+      app: omni-node-agent
+      omninet-castai.io/gateway: "true"
+{{- end }}
