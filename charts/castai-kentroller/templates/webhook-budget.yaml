@@ -1,0 +1,37 @@
+{{- if .Values.webhook.enabled }}
+# Budget webhook: every NodeClaim CREATE in a Compute SP budget NodePool asks
+# Kent's commitment ledger for a commitment hold first. There is no object
+# selector: budget NodeClaims carry no budget label, so the handler reads the
+# NodeClaim's NodePool and admits everything else locally.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: {{ include "castai-kentroller.webhookBudgetConfigurationName" . }}
+  labels:
+    {{- include "castai-kentroller.labels" . | nindent 4 }}
+webhooks:
+  - name: nodeclaim-commitment-holds.kentroller.cast.ai
+    admissionReviewVersions: ["v1"]
+    clientConfig:
+      # caBundle is patched by the in-process cert-controller (setupCertRotator).
+      service:
+        name: {{ include "castai-kentroller.webhookServiceName" . }}
+        namespace: {{ .Release.Namespace }}
+        path: /validate-nodeclaim-commitment-holds
+        port: 443
+    rules:
+      - apiGroups: ["karpenter.sh"]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["nodeclaims"]
+        scope: Cluster
+    # Kentroller down or unreachable must never block scale-ups: the API
+    # server admits, and Kent counts the NodeClaim as an unheld admission.
+    failurePolicy: Ignore
+    # A dry-run create is admitted without booking a hold.
+    sideEffects: NoneOnDryRun
+    # Same as the pod TSC webhook. The handler answers inside it: it bounds
+    # pricing and the call to Kent at 1.5 s and then admits without a hold
+    # (fail open), so a slow Kent never stalls scale-ups for long.
+    timeoutSeconds: 3
+{{- end }}

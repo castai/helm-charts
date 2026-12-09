@@ -142,6 +142,8 @@ spec:
             - name: CERT_ROTATOR_SCALE_DOWN_WEBHOOK_ENABLED
               value: "true"
             {{- end }}
+            - name: CERT_ROTATOR_BUDGET_WEBHOOK_NAME
+              value: {{ include "castai-kentroller.webhookBudgetConfigurationName" . | quote }}
             - name: CERT_ROTATOR_SERVICE_NAME
               value: {{ include "castai-kentroller.webhookServiceName" . | quote }}
             {{- end }}

@@ -36,7 +36,7 @@ spec:
       jsonPath: .status.projectedSavingsPercent
       name: Savings%
       type: string
-    - description: Created Rebalance CR
+    - description: Created RebalancePlan
       jsonPath: .status.rebalanceName
       name: Rebalance
       type: string
@@ -631,8 +631,8 @@ spec:
                 type: object
               rebalanceName:
                 description: |-
-                  RebalanceName is the name of the created Rebalance CR.
-                  Populated when Rebalance CR is created from the generated plan.
+                  RebalanceName is the name of the created RebalancePlan.
+                  Populated when the RebalancePlan is created from the generated plan.
                 type: string
               selectedNodes:
                 description: |-

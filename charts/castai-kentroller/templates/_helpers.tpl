@@ -144,6 +144,13 @@ Name of the MutatingWebhookConfiguration for the scale-down webhook.
 {{- end }}
 
 {{/*
+Name of the ValidatingWebhookConfiguration for the budget webhook (NodeClaim commitment holds).
+*/}}
+{{- define "castai-kentroller.webhookBudgetConfigurationName" -}}
+{{- printf "%s-nodeclaim-commitment-holds" (include "castai-kentroller.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
 Name of the Service in front of the webhook server.
 */}}
 {{- define "castai-kentroller.webhookServiceName" -}}

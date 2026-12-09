@@ -138,6 +138,24 @@ rules:
       - get
       - patch
       - update
+  # The same for the budget webhook's ValidatingWebhookConfiguration.
+  - apiGroups:
+      - admissionregistration.k8s.io
+    resources:
+      - validatingwebhookconfigurations
+    verbs:
+      - list
+      - watch
+  - apiGroups:
+      - admissionregistration.k8s.io
+    resources:
+      - validatingwebhookconfigurations
+    resourceNames:
+      - {{ include "castai-kentroller.webhookBudgetConfigurationName" . }}
+    verbs:
+      - get
+      - patch
+      - update
   {{- end }}
 {{- if .Values.webhook.scaleDown.enabled }}
   # The scale-down webhook reads Deployments, Rollouts, Pods, ReplicaSets,

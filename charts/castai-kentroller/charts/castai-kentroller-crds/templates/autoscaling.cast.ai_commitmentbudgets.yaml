@@ -79,28 +79,55 @@ spec:
               computeSP:
                 description: ComputeSP holds Compute Savings Plan budget spec
                 properties:
+                  clusterLimit:
+                    description: |-
+                      ClusterLimit is the cluster limit Kent set for this cluster, in USD per hour: its own
+                      usage plus the commitment's headroom. Every Compute SP budget of a
+                      cluster carries the same cluster limit. When set, Compute SP budget NodePool
+                      limits follow it instead of CommitmentAmount.
+                    type: string
+                  clusterLimitVersion:
+                    description: |-
+                      ClusterLimitVersion orders cluster limits. A budget NodePool whose
+                      kentroller.cast.ai/commitment-cluster-limit-version annotation is newer keeps its limits.
+                    format: int64
+                    type: integer
                   commitmentAmount:
                     description: CommitmentAmount is the hourly commitment in USD.
                     type: string
+                  commitmentHolds:
+                    description: |-
+                      CommitmentHolds is the organization's commitment holds setting
+                      (Kent flag kent-commitment-holds). off, or empty from a Kent without
+                      it: the budget webhook never calls Kent. log-only: the webhook asks Kent,
+                      Kent decides and records but books nothing, and no cluster limit is set.
+                      on: holds, cluster limits and recalls apply, and Kent's refusals deny.
+                    enum:
+                    - "off"
+                    - log-only
+                    - "on"
+                    type: string
                   familyCPUPrices:
                     additionalProperties:
-                      description: FamilyPricing holds the cheapest per-vCPU pricing
-                        for an instance family.
+                      description: |-
+                        FamilyPricing holds the highest per-vCPU pricing for an instance family:
+                        the rate at which the commitment buys the fewest vCPU, so limits derived
+                        from it never exceed what the commitment pays for.
                       properties:
                         instanceType:
-                          description: InstanceType that produced the cheapest per-vCPU
+                          description: InstanceType that produced the highest per-vCPU
                             price (e.g. "m5.metal").
                           type: string
                         pricePerCPU:
                           description: |-
-                            PricePerCPU is the cheapest hourly per-vCPU price in USD across instance
+                            PricePerCPU is the highest hourly per-vCPU price in USD across instance
                             types in this family for the SP offering.
                           type: string
                       required:
                       - pricePerCPU
                       type: object
                     description: |-
-                      FamilyCPUPrices maps instance family (e.g. "m5") to the cheapest per-vCPU
+                      FamilyCPUPrices maps instance family (e.g. "m5") to the highest per-vCPU
                       pricing for that family under this SP offering.
                     type: object
                   offeringId:
@@ -126,7 +153,7 @@ spec:
                     type: string
                   pricePerCPU:
                     description: |-
-                      PricePerCPU is the cheapest hourly per-vCPU price in USD for the instance
+                      PricePerCPU is the highest hourly per-vCPU price in USD for the instance
                       family under this SP offering.
                     type: string
                 required:

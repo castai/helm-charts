@@ -130,7 +130,7 @@ castai:
   rebalance:
     enabled: true
     # castai.rebalance.preferenceWeightedPacking -- Enable preference-weighted packing in the
-    # rebalance plan generator. Scores candidate nodes by cost + reliability + preference
+    # rebalancing plan generator. Scores candidate nodes by cost + reliability + preference
     # penalties (PodAffinity, TopologySpread, VolumeZone) instead of pure cheapest-fit.
     # Hot-reloadable via kubectl-edit on the dynamic config ConfigMap. Default: true.
     preferenceWeightedPacking: true
@@ -146,7 +146,7 @@ castai:
     # Changes consolidation aggressiveness for existing customers, so it needs explicit opt-in.
     # Default: false.
     softTSCSpreading: false
-    # castai.rebalance.disruptGuard -- Enable the disrupt guard for manual/scheduled rebalance
+    # castai.rebalance.disruptGuard -- Enable the disrupt guard for manual/scheduled rebalancing
     # plans: while a plan executes, cluster nodes are annotated with
     # karpenter.sh/do-not-disrupt=true so the Karpenter consolidator does not compete for the
     # same free capacity; the annotation is reverted on plan completion. Static setting
@@ -363,7 +363,8 @@ deploymentAnnotations:
 # MutatingWebhookConfiguration, the Service, an empty Secret rendezvous point,
 # and the RBAC the rotator uses to patch them.
 webhook:
-  # webhook.enabled -- Whether to render the MutatingWebhookConfiguration,
+  # webhook.enabled -- Whether to render the webhook configurations (pod TSC
+  # mutating webhook and the NodeClaim commitment holds validating webhook),
   # webhook Service, certs Secret, and pass --webhook-cert-path to kentroller.
   enabled: true
   # webhook.certPath -- Filesystem directory inside the pod where the
