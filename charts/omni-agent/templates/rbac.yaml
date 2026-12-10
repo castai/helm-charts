@@ -29,14 +29,6 @@ rules:
   - ""
   resources:
   - nodes
-  verbs:
-  - '*'
-  - get
-  - list
-  - watch
-- apiGroups:
-  - ""
-  resources:
   - nodes/status
   - pods
   - pods/log
@@ -105,7 +97,6 @@ rules:
 - apiGroups:
   - offloading.liqo.io
   resources:
-  - namespacemaps
   - namespaceoffloadings
   - virtualnodes
   verbs:
@@ -121,9 +112,6 @@ rules:
   - edgenodes
   - edgenodes/finalizers
   - edgenodes/status
-  - edges
-  - edges/finalizers
-  - edges/status
   - schedulingpolicies
   - schedulingpolicies/finalizers
   - schedulingpolicies/status
