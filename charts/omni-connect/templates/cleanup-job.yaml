@@ -28,6 +28,7 @@ spec:
         - name: cleanup
           image: "{{ .Values.clusterAgent.image.repository }}:{{ .Values.clusterAgent.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.clusterAgent.image.pullPolicy }}
+          terminationMessagePolicy: FallbackToLogsOnError
           args: ["cleanup"]
           env:
             - name: POD_NAMESPACE
@@ -35,6 +36,8 @@ spec:
                 fieldRef:
                   apiVersion: v1
                   fieldPath: metadata.namespace
+            - name: CLEANUP_RELEASE_NAME
+              value: {{ .Release.Name | quote }}
             - name: CLEANUP_DEPLOYMENT_NAME
               value: {{ include "omni-connect.resourceName" (dict "root" . "name" "omni-cluster-agent") }}
             {{- if .Values.controlPlane.enabled }}
@@ -45,6 +48,6 @@ spec:
               value: {{ .Values.omninet.preAuthKeySecretName | quote }}
             - name: OMNINET_MACHINE_KEY_SECRET_NAME
               value: omni-controlplane-machine-key
-            - name: CLEANUP_POSTGRES_PVC_PREFIX
-              value: data-{{ include "omni-connect.postgresName" . }}
+            - name: CLEANUP_POSTGRES_PVC_NAME
+              value: data-{{ include "omni-connect.postgresName" . }}-0
 {{- end }}

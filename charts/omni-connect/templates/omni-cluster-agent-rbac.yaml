@@ -134,11 +134,14 @@ rules:
     resources: ["pods", "services"]
     verbs: ["get", "list", "delete"]
   - apiGroups: [""]
-    resources: ["secrets", "configmaps"]
+    resources: ["secrets"]
     verbs: ["get", "list", "delete"]
   - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "delete"]
+  - apiGroups: [""]
     resources: ["persistentvolumeclaims"]
-    verbs: ["get", "list", "delete"]
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -173,13 +176,13 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["nodes"]
-    verbs: ["list"]
+    verbs: ["get", "list", "patch", "delete"]
   - apiGroups: ["omni.cast.ai"]
     resources: ["joinrequests"]
-    verbs: ["deletecollection"]
+    verbs: ["get", "list", "delete"]
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["clusterrolebindings"]
-    verbs: ["delete"]
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
