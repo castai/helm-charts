@@ -57,6 +57,9 @@ data:
     [cache]
     default_ttl_secs = {{ .Values.cache.defaultTTLSecs }}
     analysis_memo_mib = {{ .Values.cache.analysisMemoMiB }}
+    {{- if .Values.cache.maxMemoryMiB }}
+    max_memory_mib = {{ .Values.cache.maxMemoryMiB | int }}
+    {{- end }}
     {{- if .Values.cluster.enabled }}
 
     [cluster]

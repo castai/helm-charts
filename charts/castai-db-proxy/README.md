@@ -1,6 +1,6 @@
 # castai-db-proxy
 
-![Version: 0.39.1](https://img.shields.io/badge/Version-0.39.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.40.0](https://img.shields.io/badge/Version-0.40.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 CAST AI database proxy cache deployment.
 
@@ -14,6 +14,7 @@ CAST AI database proxy cache deployment.
 | apiURL | string | `"api-grpc.cast.ai"` | URL to the CAST AI gRPC API server. |
 | cache.analysisMemoMiB | int | `512` | Memory in MiB each proxy pod may use to remember how it analyzed each SQL statement, so repeated statements skip parsing. Also caps the largest statement it can remember. Raise it if the pod has spare memory and the workload sends many distinct or very large statements. |
 | cache.defaultTTLSecs | int | `300` | Default TTL for cached results in seconds. |
+| cache.maxMemoryMiB | string | `""` | Memory in MiB the responses cached on each proxy pod may take. Leave empty for no limit. Past 90% of it the least recently used are evicted, and a full cache stores nothing new. A pod uses well over this figure, so keep it to half of resources.memoryLimit or less; on PostgreSQL take cache.analysisMemoMiB off the limit first. |
 | cloudSqlProxy.autoIamAuthn | bool | `false` | Have the proxy connect with Automatic IAM authentication. |
 | cloudSqlProxy.basePort | int | `10000` | Starting number from which unique ports are sequentially assigned to each upstream Cloud SQL instance. |
 | cloudSqlProxy.enabled | bool | `false` | Enable Cloud SQL Proxy sidecar for GCP Cloud SQL connections. |

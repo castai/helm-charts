@@ -60,6 +60,10 @@ cache:
   # parsing. Also caps the largest statement it can remember. Raise it if the pod has spare memory and the workload
   # sends many distinct or very large statements.
   analysisMemoMiB: 512
+  # -- Memory in MiB the responses cached on each proxy pod may take. Leave empty for no limit. Past 90% of it the
+  # least recently used are evicted, and a full cache stores nothing new. A pod uses well over this figure, so keep it
+  # to half of resources.memoryLimit or less; on PostgreSQL take cache.analysisMemoMiB off the limit first.
+  maxMemoryMiB: ""
 
 cluster:
   # -- Enable distributed cache cluster mode.
