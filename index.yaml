@@ -93540,6 +93540,21 @@ entries:
     version: 1.13.8
   omni-agent:
   - apiVersion: v2
+    appVersion: v1.19.21
+    created: "2026-12-10T15:54:48.633673691Z"
+    dependencies:
+    - condition: liqo.enabled
+      name: liqo
+      repository: https://castai.github.io/liqo/
+      version: v1.3.0-6
+    description: A Helm chart for OMNI agent
+    digest: 6e6025c3d4e24cab4e9e2f40c3b6bf4f6ff06e137421a4e046a07b209610ef79
+    name: omni-agent
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/omni-agent-1.19.21/omni-agent-1.19.21.tgz
+    version: 1.19.21
+  - apiVersion: v2
     appVersion: v1.19.20
     created: "2026-12-01T12:46:23.070720071Z"
     dependencies:
@@ -96656,4 +96671,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-10T15:14:43.093859725Z"
+generated: "2026-12-10T15:54:48.639828064Z"
