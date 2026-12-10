@@ -64429,6 +64429,23 @@ entries:
     version: 0.1.0
   castai-kentroller:
   - apiVersion: v2
+    appVersion: v0.41.1
+    created: "2026-12-10T10:08:39.82433871Z"
+    dependencies:
+    - condition: crds.enabled
+      name: castai-kentroller-crds
+      repository: file://dependencies/crds
+      version: 0.0.1
+    description: Deploys the CAST AI kentroller — the in-cluster controller for KENT
+      (Karpenter Enterprise by CAST AI), responsible for automated Kubernetes cluster
+      management.
+    digest: 574a1bef8b8f67a315d223e6ac980e7286af846f8936d65044f977e33f5c377e
+    name: castai-kentroller
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-kentroller-0.41.1/castai-kentroller-0.41.1.tgz
+    version: 0.41.1
+  - apiVersion: v2
     appVersion: v0.41.0
     created: "2026-12-09T14:48:50.29215229Z"
     dependencies:
@@ -96418,4 +96435,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-10T09:29:45.258909126Z"
+generated: "2026-12-10T10:08:39.830739999Z"
