@@ -2,7 +2,7 @@ image:
   # repository is prepended with global.registry when this chart is installed
   # as a sub-chart of the CAST AI umbrella chart with that value set.
   repository: ghcr.io/castai/images/storage-autoscaler
-  tag: v0.7.0
+  tag: v0.8.0
   pullPolicy: IfNotPresent
   # pullSecrets is merged with global.imagePullSecrets under the CAST AI
   # umbrella chart. Pod tolerations are likewise merged with
@@ -217,7 +217,7 @@ migration:
   # migration container.
   workerImage:
     repository: ghcr.io/castai/images/storage-migration-worker
-    tag: "v0.7.0"
+    tag: "v0.8.0"
   # rsyncDaemonPort is the TCP port the rsync daemon binds to on the
   # worker pods created during PVC migration. Maps to the
   # RSYNC_DAEMON_PORT env var on the migration container.
