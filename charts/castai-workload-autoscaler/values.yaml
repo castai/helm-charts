@@ -388,6 +388,17 @@ test:
   image:
     repository: ghcr.io/castai/images/pause
     tag: "3.10.2"
+  # Resources for test workload container
+  resources:
+    requests:
+      cpu: 50m
+      memory: 50Mi
+  # Resources for verification container
+  verification:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
 
 healthcheck:
   enabled: true

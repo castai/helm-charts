@@ -23,6 +23,8 @@ spec:
           command:
           - "/usr/local/bin/workload-autoscaler"
           - "verification"
+          resources:
+            {{- toYaml .Values.test.verification.resources | nindent 12 }}
           env:
           - name: NAMESPACE
             valueFrom:
