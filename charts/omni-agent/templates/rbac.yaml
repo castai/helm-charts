@@ -29,6 +29,15 @@ rules:
   - ""
   resources:
   - nodes
+  verbs:
+  - delete
+  - get
+  - list
+  - patch
+  - watch
+- apiGroups:
+  - ""
+  resources:
   - nodes/status
   - pods
   - pods/log
@@ -97,6 +106,7 @@ rules:
 - apiGroups:
   - offloading.liqo.io
   resources:
+  - namespacemaps
   - namespaceoffloadings
   - virtualnodes
   verbs:
