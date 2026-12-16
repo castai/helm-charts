@@ -50,6 +50,9 @@ azure:
   # azure.workloadIdentityClientID -- Client ID of the Azure AD Workload Identity to federate.
   # Wires the ServiceAccount annotation and pod label AKS's workload identity webhook requires.
   workloadIdentityClientID: ""
+  # azure.minSkuVcpu -- Minimum vCPU count of the VM SKUs kentroller plans with. Unset (null) means auto:
+  # 4 when the cluster has hosted system nodes (AKS Automatic), else 0. An explicit value, including 0, overrides auto.
+  minSkuVcpu: null
 
 replicaCount: 2
 

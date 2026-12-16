@@ -99,6 +99,10 @@ spec:
             - name: AZURE_SUBSCRIPTION_ID
               value: {{ .Values.azure.subscriptionID | quote }}
             {{- end }}
+            {{- if and (not (kindIs "invalid" .Values.azure.minSkuVcpu)) (ne (toString .Values.azure.minSkuVcpu) "") }}
+            - name: AZURE_MIN_SKU_VCPU
+              value: {{ .Values.azure.minSkuVcpu | quote }}
+            {{- end }}
             - name: COMMITMENT_BUDGETS_ENABLED
               value: {{ .Values.castai.commitmentBudgets.enabled | quote }}
             - name: COMMITMENT_BUDGETS_NODE_POOL_FILTER_MODE
