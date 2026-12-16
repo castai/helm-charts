@@ -1,6 +1,6 @@
 # castai-db-proxy
 
-![Version: 0.41.0](https://img.shields.io/badge/Version-0.41.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.42.0](https://img.shields.io/badge/Version-0.42.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 CAST AI database proxy cache deployment.
 
@@ -37,8 +37,8 @@ CAST AI database proxy cache deployment.
 | dnsPolicy | string | `""` | Pod DNS policy. |
 | endpoints | list | `[]` | Upstream database endpoints. Each entry needs `address` (host:port) and `readonly` (bool). |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.repository | string | `"ghcr.io/castai/images/db-proxy"` |  |
-| image.tag | string | `""` | Overrides the image tag. Defaults to Chart.appVersion. |
+| image.repository | string | `""` | Overrides the image repository. Defaults to the image for `protocol`: `ghcr.io/castai/images/db-proxy-postgres` or `ghcr.io/castai/images/db-proxy-mysql`. |
+| image.tag | string | `""` | Overrides the image tag. Defaults to the proxy version this chart pins. |
 | keepalive | object | `{"count":3,"idle_seconds":60,"interval_seconds":10}` | TCP keepalive for client and database connections. Probing is the only way to tell a connection whose far end vanished *without closing* (an evicted pod, a lost node, a killed database instance etc.) from one that is merely idle. Without it the proxy would wait on a read that will never complete, holding the connection and the database session behind it until the pod restarts. |
 | keepalive.count | int | `3` | Unanswered probes before the connection is dropped. |
 | keepalive.idle_seconds | int | `60` | How long a connection may sit idle before the first probe. |

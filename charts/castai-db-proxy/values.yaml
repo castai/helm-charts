@@ -106,9 +106,11 @@ resources:
   memoryLimit: "2Gi"
 
 image:
-  repository: ghcr.io/castai/images/db-proxy
+  # -- Overrides the image repository. Defaults to the image for `protocol`: `ghcr.io/castai/images/db-proxy-postgres`
+  # or `ghcr.io/castai/images/db-proxy-mysql`.
+  repository: ""
   pullPolicy: IfNotPresent
-  # -- Overrides the image tag. Defaults to Chart.appVersion.
+  # -- Overrides the image tag. Defaults to the proxy version this chart pins.
   tag: ""
 
 cloudSqlProxy:

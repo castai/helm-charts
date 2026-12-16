@@ -45,6 +45,25 @@ Common Annotations
 {{- end }}
 {{- end }}
 
+{{/*
+The proxy image's repository. A proxy binary serves only the protocol it was built for, so each
+protocol has its own image. image.repository overrides it whole.
+*/}}
+{{- define "castai-db-proxy.proxyRepository" -}}
+{{- if .Values.image.repository -}}
+{{- .Values.image.repository -}}
+{{- else -}}
+{{- $protocol := toString .Values.protocol -}}
+{{- if eq $protocol "MySQL" -}}
+ghcr.io/castai/images/db-proxy-mysql
+{{- else if eq $protocol "PostgreSQL" -}}
+ghcr.io/castai/images/db-proxy-postgres
+{{- else -}}
+{{- fail (printf "protocol must be one of PostgreSQL, MySQL, got %q" $protocol) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "castai-db-proxy.proxyImage" -}}
 {{- default (include "castai-db-proxy.defaultProxyVersion" .) .Values.image.tag }}
 {{- end }}
@@ -167,13 +186,13 @@ clients can connect without a custom port; the proxy's listen port is only
 the service's targetPort.
 */}}
 {{- define "castai-db-proxy.servicePort" -}}
-{{- $protocol := lower .Values.protocol -}}
-{{- if eq $protocol "mysql" -}}
+{{- $protocol := toString .Values.protocol -}}
+{{- if eq $protocol "MySQL" -}}
 {{- 3306 -}}
-{{- else if eq $protocol "postgresql" -}}
+{{- else if eq $protocol "PostgreSQL" -}}
 {{- 5432 -}}
 {{- else -}}
-{{- fail (printf "unsupported protocol %q: must be one of PostgreSQL, MySQL" .Values.protocol) -}}
+{{- fail (printf "protocol must be one of PostgreSQL, MySQL, got %q" $protocol) -}}
 {{- end -}}
 {{- end -}}
 

@@ -72,7 +72,7 @@ spec:
         {{- end }}
       containers:
         - name: proxy
-          image: "{{ .Values.image.repository }}:{{ include "castai-db-proxy.proxyImage" . }}"
+          image: "{{ include "castai-db-proxy.proxyRepository" . }}:{{ include "castai-db-proxy.proxyImage" . }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - --config

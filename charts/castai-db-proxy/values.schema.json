@@ -322,7 +322,21 @@
       "$ref": "#/definitions/resources"
     },
     "image": {
-      "$ref": "#/definitions/image"
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "Overrides the image repository. Defaults to the image for the protocol."
+        },
+        "pullPolicy": {
+          "enum": ["Always", "IfNotPresent", "Never"]
+        },
+        "tag": {
+          "type": "string",
+          "description": "Overrides the image tag. Defaults to the proxy version this chart pins."
+        }
+      }
     },
     "cloudSqlProxy": {
       "type": "object",
