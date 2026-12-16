@@ -37740,6 +37740,21 @@ entries:
     version: 0.0.2
   castai-ai-optimizer-proxy:
   - apiVersion: v2
+    appVersion: v1.2.64
+    created: "2026-12-16T14:46:57.446307173Z"
+    dependencies:
+    - condition: aibrix.enabled
+      name: aibrix
+      repository: file://child-charts/aibrix
+      version: 0.1.2
+    description: AI Optimizer Proxy deployment chart.
+    digest: ae70a2da1d1b7ac5c0e7daaa36de1ff861d8964ed62188533124aede87adcb11
+    name: castai-ai-optimizer-proxy
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-ai-optimizer-proxy-1.2.64/castai-ai-optimizer-proxy-1.2.64.tgz
+    version: 1.2.64
+  - apiVersion: v2
     appVersion: v1.2.63
     created: "2026-12-16T14:00:36.038103903Z"
     dependencies:
@@ -98132,4 +98147,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-16T14:02:50.99271005Z"
+generated: "2026-12-16T14:46:57.454541762Z"
