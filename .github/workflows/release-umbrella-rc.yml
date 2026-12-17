@@ -292,7 +292,10 @@ jobs:
           for SUBCHART_FILE in "${SUBCHART_FILES[@]}"; do
             [ -f "$SUBCHART_FILE" ] || continue
 
-            if yq ".dependencies[].name" "$SUBCHART_FILE" | grep -qx "$CHART_NAME"; then
+            # grep -q exits on the first match, which SIGPIPEs yq; pipefail then
+            # reports 141 and the subchart is skipped silently. Capture first.
+            DEP_NAMES=$(yq ".dependencies[].name" "$SUBCHART_FILE")
+            if grep -qxF "$CHART_NAME" <<<"$DEP_NAMES"; then
               CURRENT=$(yq ".dependencies[] | select(.name == \"$CHART_NAME\") | .version" "$SUBCHART_FILE")
               if [ "$CURRENT" != "$CHART_VERSION" ]; then
                 python3 helm-charts-head/.github/scripts/bump-chart-dep.py \
