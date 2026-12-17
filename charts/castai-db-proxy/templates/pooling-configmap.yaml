@@ -20,6 +20,7 @@ data:
     {{- if $pgdogEnabled }}
     [pooler.pgdog]
     config_file = "/etc/pgdog/pgdog.toml"
+    metrics_url = "http://localhost:{{ .Values.pooling.metricsPort }}/metrics"
 
     [pooler.pgdog.admin_database]
     url = "postgresql://{{ .Values.pooling.pgdog.admin.user | urlquery }}:{{ .Values.pooling.pgdog.admin.password | urlquery }}@localhost:{{ .Values.pooling.pgdog.port }}/{{ .Values.pooling.pgdog.admin.name | urlquery }}"
