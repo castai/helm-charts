@@ -73,6 +73,9 @@ tolerations: []
 # -- Affinity for the omni-agent pod.
 affinity: {}
 
+# -- Priority class name for the omni-agent pod when edge mode is disabled.
+priorityClassName: ""
+
 serviceAccount:
   # serviceAccount.create -- Specifies whether a service account should be created.
   create: true
@@ -141,6 +144,35 @@ castai:
 k0smotron:
   # -- Image settings for the k0smotron controller pod.
   image: "quay.io/k0sproject/k0smotron:v1.10.4"
+  # -- Node selector for the k0smotron controller, control-plane, and etcd pods.
+  nodeSelector: {}
+  # -- Tolerations for the k0smotron controller, control-plane, and etcd pods.
+  tolerations: []
+  # -- Affinity for the k0smotron controller, control-plane, and etcd pods.
+  # Setting this value replaces the default k0smotron pod anti-affinity for control-plane and etcd pods.
+  affinity: {}
+  # -- Priority class name for the k0smotron controller, control-plane, and etcd pods.
+  # The referenced PriorityClass must exist.
+  priorityClassName: ""
+  # Use controllerManager.resources to set resources for the k0smotron controller pod only.
+  # Control-plane and etcd pods use resources from edgeCluster.resources and edgeCluster.etcd.resources.
+  controllerManager:
+    # -- Resource requirements for the k0smotron controller-manager container.
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+  mutatingAdmissionPolicy:
+    # -- Enable the management-cluster MutatingAdmissionPolicy and its binding.
+    # Required to apply nodeSelector, tolerations, affinity, and priorityClassName
+    # to control-plane and etcd StatefulSet pod templates in the release namespace.
+    # The controller-manager Deployment uses these values directly without this policy.
+    # Supported on Kubernetes 1.34 and later. Versions before 1.36 must enable the beta API.
+    enabled: false
+    # -- Failure policy for matching StatefulSet CREATE and UPDATE requests.
+    failurePolicy: Ignore
 
 # -- Edge cluster configuration.
 edgeCluster:

@@ -94,6 +94,39 @@ Usage: {{ include "omni-agent.validateResources" (dict "quantities" .Values.edge
 {{- end }}
 
 {{/*
+Render a Helm value as a typed CEL object for MutatingAdmissionPolicy JSONPatch.
+The type path identifies the API field in the target object. List items use the same path as their list.
+Label selector matchLabels are plain string maps instead of typed CEL objects.
+*/}}
+{{- define "omni-agent.kmcCELValue" -}}
+{{- $type := .type -}}
+{{- $value := .value -}}
+{{- if kindIs "map" $value -}}
+  {{- if regexMatch `\.matchLabels$` $type -}}
+    {{- $value | toJson -}}
+  {{- else -}}
+    {{- $fields := list -}}
+    {{- range $field, $fieldValue := $value -}}
+      {{- $fields = append $fields (printf "%s: %s" $field (include "omni-agent.kmcCELValue" (dict "type" (printf "%s.%s" $type $field) "value" $fieldValue))) -}}
+    {{- end -}}
+    {{- printf "%s{%s}" $type (join ", " $fields) -}}
+  {{- end -}}
+{{- else if kindIs "slice" $value -}}
+  {{- $items := list -}}
+  {{- range $item := $value -}}
+    {{- if kindIs "map" $item -}}
+      {{- $items = append $items (include "omni-agent.kmcCELValue" (dict "type" $type "value" $item)) -}}
+    {{- else -}}
+      {{- $items = append $items ($item | toJson) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- printf "[%s]" (join ", " $items) -}}
+{{- else -}}
+  {{- $value | toJson -}}
+{{- end -}}
+{{- end }}
+
+{{/*
 Pass the customConfig to the configMap
 */}}
 {{- define "omni-agent.configMap.customConfig" -}}

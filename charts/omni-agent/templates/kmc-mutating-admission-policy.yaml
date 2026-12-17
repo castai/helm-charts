@@ -1,0 +1,115 @@
+{{- if .Values.k0smotron.mutatingAdmissionPolicy.enabled }}
+{{- if semverCompare "<1.34-0" .Capabilities.KubeVersion.Version }}
+{{- fail "k0smotron.mutatingAdmissionPolicy requires Kubernetes 1.34 or later" }}
+{{- end }}
+{{- if and (empty .Values.k0smotron.priorityClassName) (empty .Values.k0smotron.nodeSelector) (empty .Values.k0smotron.tolerations) (empty .Values.k0smotron.affinity) }}
+{{- fail "at least one k0smotron scheduling value must be set when k0smotron.mutatingAdmissionPolicy.enabled=true" }}
+{{- end }}
+{{- $apiVersion := ternary "admissionregistration.k8s.io/v1" "admissionregistration.k8s.io/v1beta1" (semverCompare ">=1.36-0" .Capabilities.KubeVersion.Version) }}
+{{- $policyName := printf "%s-k0smotron-scheduling" (include "omni-agent.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- $scheduling := dict "affinity" .Values.k0smotron.affinity "nodeSelector" .Values.k0smotron.nodeSelector "priorityClassName" .Values.k0smotron.priorityClassName "tolerations" .Values.k0smotron.tolerations }}
+apiVersion: {{ $apiVersion }}
+kind: MutatingAdmissionPolicy
+metadata:
+  name: {{ $policyName }}
+  labels:
+    {{- include "omni-agent.labels" . | nindent 4 }}
+spec:
+  failurePolicy: {{ .Values.k0smotron.mutatingAdmissionPolicy.failurePolicy }}
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    matchPolicy: Equivalent
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["statefulsets"]
+        scope: Namespaced
+    objectSelector:
+      matchLabels:
+        app: k0smotron
+      matchExpressions:
+        - key: app.kubernetes.io/component
+          operator: In
+          values:
+            - control-plane
+            - etcd
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          (!has(object.spec.template.metadata.annotations) ? [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/metadata/annotations",
+              value: {}
+            }
+          ] : []) + [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/metadata/annotations/" + jsonpatch.escapeKey("omni.cast.ai/scheduling-config-hash"),
+              value: {{ toJson $scheduling | sha256sum | quote }}
+            }
+          ]
+    {{- with .Values.k0smotron.priorityClassName }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/spec/priorityClassName",
+              value: {{ . | quote }}
+            }
+          ]
+    {{- end }}
+    {{- with .Values.k0smotron.nodeSelector }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/spec/nodeSelector",
+              value: {{ . | toJson }}
+            }
+          ]
+    {{- end }}
+    {{- with .Values.k0smotron.tolerations }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/spec/tolerations",
+              value: {{ include "omni-agent.kmcCELValue" (dict "type" "Object.spec.template.spec.tolerations" "value" .) }}
+            }
+          ]
+    {{- end }}
+    {{- with .Values.k0smotron.affinity }}
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          [
+            JSONPatch{
+              op: "add",
+              path: "/spec/template/spec/affinity",
+              value: {{ include "omni-agent.kmcCELValue" (dict "type" "Object.spec.template.spec.affinity" "value" .) }}
+            }
+          ]
+    {{- end }}
+---
+apiVersion: {{ $apiVersion }}
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: {{ $policyName }}-binding
+  labels:
+    {{- include "omni-agent.labels" . | nindent 4 }}
+spec:
+  policyName: {{ $policyName }}
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Release.Namespace | quote }}
+{{- end }}

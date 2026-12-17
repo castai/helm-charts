@@ -1,3 +1,4 @@
+{{- $k0smotronScheduling := dict "affinity" .Values.k0smotron.affinity "nodeSelector" .Values.k0smotron.nodeSelector "priorityClassName" .Values.k0smotron.priorityClassName "tolerations" .Values.k0smotron.tolerations }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -32,6 +33,10 @@ spec:
     spec:
       containers:
         - env:
+            {{- if .Values.k0smotron.mutatingAdmissionPolicy.enabled }}
+            - name: EDGECLUSTER_K0SMOTRON_SCHEDULING_HASH
+              value: {{ toJson $k0smotronScheduling | sha256sum | quote }}
+            {{- end }}
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:
@@ -215,6 +220,20 @@ spec:
       schedulerName: default-scheduler
       {{- if .Values.edgeMode.enabled }}
       priorityClassName: {{ .Values.edgeMode.priorityClassName }}
+      {{- else if .Values.priorityClassName }}
+      priorityClassName: {{ .Values.priorityClassName }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
