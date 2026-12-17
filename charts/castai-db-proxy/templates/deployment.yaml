@@ -33,7 +33,8 @@ spec:
       {{- if .Values.serviceAccountName }}
       serviceAccountName: {{ .Values.serviceAccountName }}
       {{- end }}
-      {{- with .Values.priorityClass.name }}
+      {{- $priorityClassName := include "castai-db-proxy.priorityClassName" . }}
+      {{- with $priorityClassName }}
       priorityClassName: {{ . }}
       {{- end }}
       terminationGracePeriodSeconds: {{ add .Values.connection_draining.grace_period_seconds .Values.connection_draining.graceful_shutdown_timeout_seconds .Values.connection_draining.pre_stop_sleep_seconds 5 }}

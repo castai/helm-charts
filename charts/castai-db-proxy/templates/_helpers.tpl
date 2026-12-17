@@ -7,6 +7,21 @@ Expand the name of the chart.
 {{- end }}
 
 {{/*
+Name of the PriorityClass used by the proxy and pooler pods.
+
+When no name is set, the release name is used to avoid collisions between releases.
+An explicit empty string disables the PriorityClass entirely: no class is created
+and pods keep the cluster default priority.
+*/}}
+{{- define "castai-db-proxy.priorityClassName" -}}
+{{- if kindIs "invalid" .Values.priorityClass.name -}}
+{{- .Release.Name -}}
+{{- else -}}
+{{- .Values.priorityClass.name -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Create chart name and version as used by the chart label.
 */}}
 {{- define "castai-db-proxy.chart" -}}

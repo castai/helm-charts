@@ -399,10 +399,10 @@
     "priorityClass": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "create", "value"],
+      "required": ["create", "value"],
       "properties": {
         "name": {
-          "type": "string"
+          "type": ["string", "null"]
         },
         "create": {
           "type": "boolean"

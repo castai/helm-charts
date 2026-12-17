@@ -47,7 +47,8 @@ spec:
       {{- if .Values.serviceAccountName }}
       serviceAccountName: {{ .Values.serviceAccountName }}
       {{- end }}
-      {{- with .Values.priorityClass.name }}
+      {{- $priorityClassName := include "castai-db-proxy.priorityClassName" . }}
+      {{- with $priorityClassName }}
       priorityClassName: {{ . }}
       {{- end }}
       # 60s pgdog shutdown_timeout + 5s margin, plus the preStop sleep above.

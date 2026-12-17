@@ -1,8 +1,9 @@
-{{- if and .Values.priorityClass.name .Values.priorityClass.create }}
+{{- $priorityClassName := include "castai-db-proxy.priorityClassName" . -}}
+{{- if and $priorityClassName .Values.priorityClass.create }}
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
-  name: {{ .Values.priorityClass.name }}
+  name: {{ $priorityClassName }}
   labels:
     {{- include "castai-db-proxy.labels" . | nindent 4 }}
 value: {{ .Values.priorityClass.value | int }}
