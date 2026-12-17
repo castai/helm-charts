@@ -162,7 +162,7 @@ metadata:
   annotations:
     {{- include "workload-autoscaler.argoCDTrackingExcludedAnnotations" . | nindent 4 }}
   labels:
-    {{- include "workload-autoscaler.healthcheckLabels" . | nindent 4 }}
+    {{- include "workload-autoscaler.healthcheckRunnerLabels" . | nindent 4 }}
 spec:
   schedule: {{ .Values.healthcheck.schedule | quote }}
   concurrencyPolicy: Forbid
@@ -175,7 +175,7 @@ spec:
       template:
         metadata:
           labels:
-            {{- include "workload-autoscaler.labels" . | nindent 12 }}
+            {{- include "workload-autoscaler.healthcheckRunnerLabels" . | nindent 12 }}
         spec:
           serviceAccountName: {{ include "workload-autoscaler.fullname" . }}-healthcheck
           restartPolicy: Never

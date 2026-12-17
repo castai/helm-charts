@@ -1,0 +1,42 @@
+suite: workload-autoscaler pre-delete hook labels
+templates:
+  - templates/pre-delete-hook.yaml
+capabilities:
+  majorVersion: 1
+  minorVersion: 21
+  apiVersions:
+    - admissionregistration.k8s.io/v1
+set:
+  castai.clusterID: test
+  castai.apiKey: test
+tests:
+  - it: keeps the pre-delete hook Job and its pods out of the webhook Service selector
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - equal:
+          path: 'metadata.labels["app.kubernetes.io/name"]'
+          value: castai-workload-autoscaler-pre-delete-hook
+      - equal:
+          path: 'metadata.labels["workload-autoscaler.cast.ai/ignore"]'
+          value: "true"
+      - equal:
+          path: 'spec.template.metadata.labels["app.kubernetes.io/name"]'
+          value: castai-workload-autoscaler-pre-delete-hook
+      - equal:
+          path: 'spec.template.metadata.labels["workload-autoscaler.cast.ai/ignore"]'
+          value: "true"
+      - notExists:
+          path: 'spec.template.metadata.labels["workload-autoscaler.cast.ai/enabled"]'
+
+  - it: ignores the chart name override
+    set:
+      nameOverride: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - equal:
+          path: 'spec.template.metadata.labels["app.kubernetes.io/name"]'
+          value: castai-workload-autoscaler-pre-delete-hook

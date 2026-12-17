@@ -75,6 +75,18 @@ Healthcheck labels
 {{- toYaml $labels -}}
 {{- end }}
 
+{{- define "workload-autoscaler.healthcheckRunnerLabels" -}}
+{{- $labels := include "workload-autoscaler.labels" . | fromYaml -}}
+{{- $labels = merge (dict "app.kubernetes.io/name" "castai-workload-autoscaler-healthcheck-runner" "workload-autoscaler.cast.ai/ignore" "true") $labels -}}
+{{- toYaml $labels -}}
+{{- end }}
+
+{{- define "workload-autoscaler.preDeleteHookLabels" -}}
+{{- $labels := include "workload-autoscaler.labels" . | fromYaml -}}
+{{- $labels = merge (dict "app.kubernetes.io/name" "castai-workload-autoscaler-pre-delete-hook" "workload-autoscaler.cast.ai/ignore" "true") $labels -}}
+{{- toYaml $labels -}}
+{{- end }}
+
 {{/*
 Annotations that exclude the object from ArgoCD tracking, diff, and health assessment.
 */}}
