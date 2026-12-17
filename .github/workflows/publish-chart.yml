@@ -203,7 +203,14 @@ jobs:
               echo "- target: \`oci://${target}\` (built here, verified in place, issuer ${SIGNER_ISSUER})" >> "${GITHUB_STEP_SUMMARY}"
             else
               # -r copies the signature too; re-runs skip what exists.
-              oras cp -r "${src}@${digest}" "${target}"
+              # GHCR now and then answers "<manifest digest>: not found" mid-copy; the
+              # same copy a few seconds later goes through. Retry before failing.
+              for attempt in 1 2 3; do
+                oras cp -r "${src}@${digest}" "${target}" && break
+                (( attempt < 3 )) || exit 1
+                echo "::warning::copy to ${target} failed (attempt ${attempt}/3), retrying"
+                sleep $(( attempt * 15 ))
+              done
               actual="$(oras resolve "${target}")"
               [[ "${actual}" == "${digest}" ]] \
                 || { echo "::error::${target} resolves to ${actual} after copy, expected ${digest}"; exit 1; }
