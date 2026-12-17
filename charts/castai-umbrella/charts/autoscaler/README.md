@@ -8,18 +8,18 @@ CAST AI autoscaler modes — readonly, node-autoscaler, workload-autoscaler, ful
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.164.9 |
-| https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.25 |
-| https://castai.github.io/helm-charts | castai-config-sync | 0.1.1 |
-| https://castai.github.io/helm-charts | castai-evictor | 0.35.163 |
-| https://castai.github.io/helm-charts | castai-kvisor | 2.0.0 |
-| https://castai.github.io/helm-charts | castai-live | 0.155.0 |
+| https://castai.github.io/helm-charts | castai-agent | 0.168.0 |
+| https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.26 |
+| https://castai.github.io/helm-charts | castai-config-sync | 0.1.5 |
+| https://castai.github.io/helm-charts | castai-evictor | 0.36.5 |
+| https://castai.github.io/helm-charts | castai-kvisor | 2.0.4 |
+| https://castai.github.io/helm-charts | castai-live | 0.160.3 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
-| https://castai.github.io/helm-charts | castai-pod-pinner | 1.15.4 |
+| https://castai.github.io/helm-charts | castai-pod-pinner | 1.15.5 |
 | https://castai.github.io/helm-charts | castai-spot-handler | 0.35.17 |
-| https://castai.github.io/helm-charts | castai-storage-autoscaler | 0.6.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.24.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.24.0 |
+| https://castai.github.io/helm-charts | castai-storage-autoscaler | 0.8.0 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.25.6 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.25.6 |
 
 ## Values
 

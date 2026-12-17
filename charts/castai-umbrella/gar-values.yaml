@@ -59,13 +59,13 @@ autoscaler:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
     healthcheck:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper
     test:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
   castai-workload-autoscaler-exporter:
     exporter:
       image:
@@ -115,13 +115,13 @@ autoscaler-anywhere:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
     healthcheck:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper
     test:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
   castai-workload-autoscaler-exporter:
     exporter:
       image:
@@ -166,13 +166,13 @@ kent:
       repository: us-docker.pkg.dev/castai-hub/library/workload-autoscaler
     healthcheck:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
     jmxExporter:
       initImage:
         repository: us-docker.pkg.dev/castai-hub/library/jmx-exporter-wrapper
     test:
       image:
-        repository: us-docker.pkg.dev/castai-hub/library/busybox
+        repository: us-docker.pkg.dev/castai-hub/library/pause
   castai-workload-autoscaler-exporter:
     exporter:
       image:
