@@ -68,6 +68,11 @@ func (h *UmbrellaHelmHelper) InstallAutoscalerReadonlyMode(apiKey, provider stri
 	return nil
 }
 
+// evictorEnabledValue sets the required Evictor kill-switch for modes that render
+// the Evictor. false keeps the Deployment but stops it evicting pods in Kind,
+// matching gar-values.yaml.
+const evictorEnabledValue = "autoscaler.castai-evictor.evictorEnabled=false"
+
 func (h *UmbrellaHelmHelper) UpgradeToFullMode() error {
 	// Swap readonly tag for full. --reuse-values preserves apiKey/apiURL/provider.
 	// readonly → full is not an additive path so both tags must be set explicitly.
@@ -77,6 +82,7 @@ func (h *UmbrellaHelmHelper) UpgradeToFullMode() error {
 		"--reuse-values",
 		"--set", "tags.readonly=false",
 		"--set", "tags.full=true",
+		"--set", evictorEnabledValue,
 		"--timeout", defaultHelmTimeout,
 	)
 	_, err := utils.Run(cmd)
@@ -143,6 +149,7 @@ func (h *UmbrellaHelmHelper) InstallAutoscalerWorkloadMode(apiKey, provider stri
 		"--namespace", h.namespace,
 		"--create-namespace",
 		"--set", "tags.workload-autoscaler=true",
+		"--set", evictorEnabledValue,
 		"--set", fmt.Sprintf("global.castai.apiKey=%s", apiKey),
 		"--set", fmt.Sprintf("global.castai.apiURL=%s", h.apiURL),
 		"--set", fmt.Sprintf("global.castai.provider=%s", provider),
@@ -164,6 +171,7 @@ func (h *UmbrellaHelmHelper) InstallAutoscalerMode(apiKey, provider string) erro
 		"--namespace", h.namespace,
 		"--create-namespace",
 		"--set", "tags.node-autoscaler=true",
+		"--set", evictorEnabledValue,
 		"--set", fmt.Sprintf("global.castai.apiKey=%s", apiKey),
 		"--set", fmt.Sprintf("global.castai.apiURL=%s", h.apiURL),
 		"--set", fmt.Sprintf("global.castai.provider=%s", provider),
