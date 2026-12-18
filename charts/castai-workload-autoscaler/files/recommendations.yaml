@@ -1774,6 +1774,23 @@ spec:
                     format: int64
                     type: integer
                 type: object
+              revertProgress:
+                description: |-
+                  RevertProgress holds the durable circuit breaker state of the return to the
+                  original resources, used when the recommendation has no container adjustments.
+                properties:
+                  compliantPods:
+                    description: |-
+                      CompliantPods is the highest number of pods seen matching the recommendation
+                      during the streak; an increase is the only progress signal.
+                    format: int32
+                    type: integer
+                  stuckSince:
+                    description: StuckSince is when the current failure streak began;
+                      nil means no streak.
+                    format: date-time
+                    type: string
+                type: object
               warnings:
                 items:
                   description: RecommendationWarning represents a non-fatal issue
