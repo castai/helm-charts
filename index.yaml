@@ -48761,6 +48761,34 @@ entries:
     version: 0.1.0
   castai-dbo:
   - apiVersion: v2
+    created: "2026-12-18T08:22:56.503024563Z"
+    dependencies:
+    - alias: db-proxy
+      condition: db-proxy.enabled
+      name: castai-db-proxy
+      repository: https://castai.github.io/helm-charts
+      version: 0.43.0
+    - alias: db-agent
+      condition: db-agent.enabled
+      name: castai-db-agent
+      repository: https://castai.github.io/helm-charts
+      version: 0.30.0
+    - alias: db-optimizer
+      condition: db-optimizer.enabled
+      name: castai-db-optimizer
+      repository: https://castai.github.io/helm-charts
+      version: 0.80.2
+    description: Umbrella chart for CAST AI Database Optimizer components.
+    digest: 338f12cb9081f5b5c249e02650c1bb7ebd792ed1ae98984549eaa1986ef29a0c
+    maintainers:
+    - name: CAST AI
+      url: https://cast.ai
+    name: castai-dbo
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-dbo-0.32.0/castai-dbo-0.32.0.tgz
+    version: 0.32.0
+  - apiVersion: v2
     created: "2026-12-17T10:05:50.119726313Z"
     dependencies:
     - alias: db-proxy
@@ -98793,4 +98821,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-18T07:51:56.676260514Z"
+generated: "2026-12-18T08:22:56.509597769Z"
