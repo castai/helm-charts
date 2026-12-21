@@ -14,7 +14,34 @@ data:
       {{- if eq .Values.deploymentMode "standalone" }}
       enabled: false
       {{- else }}
-      enabled: {{ .Values.castai.spotInterruptionPrediction.enabled | default false }}
+      {{- /*
+        Preserve an existing cluster's explicit choice across a chart upgrade.
+        The dynamic-config ConfigMap is re-rendered on every helm upgrade, so
+        without this lookup an upgrade would reset every running cluster to the
+        chart default and silently disable the feature for them.
+
+        The live ConfigMap wins only when the user has set the value explicitly
+        (true/false). When the value is unset — the chart default — the lookup
+        result is kept, so a cluster that never opted in stays off and a cluster
+        that opted in keeps it on.
+      */}}
+      {{- $liveFound := false }}
+      {{- $liveEnabled := false }}
+      {{- $cm := lookup "v1" "ConfigMap" .Release.Namespace (include "castai-kentroller.dynamicConfigMapName" .) }}
+      {{- if and $cm $cm.data (index $cm.data "config.yaml") }}
+      {{- $liveCfg := (get (fromYaml (index $cm.data "config.yaml")) "spotInterruptionPrediction") }}
+      {{- if and $liveCfg (hasKey $liveCfg "enabled") }}
+      {{- $liveFound = true }}
+      {{- $liveEnabled = $liveCfg.enabled }}
+      {{- end }}
+      {{- end }}
+      {{- if ne .Values.castai.spotInterruptionPrediction.enabled nil }}
+      enabled: {{ .Values.castai.spotInterruptionPrediction.enabled }}
+      {{- else if $liveFound }}
+      enabled: {{ $liveEnabled }}
+      {{- else }}
+      enabled: false
+      {{- end }}
       {{- end }}
       {{- with .Values.castai.spotInterruptionPrediction.aggressiveModeConfig }}
       aggressiveModeConfig:

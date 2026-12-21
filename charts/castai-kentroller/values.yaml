@@ -43,6 +43,15 @@ provider: ""
 # Static setting (env-based) — changing it requires a kentroller pod restart.
 nodePoolFilterMode: opt-out
 
+# nodeEditsRestricted -- Whether the cluster's admission policy rejects Node label and
+# taint edits, as AKS Automatic and AKS Deployment Safeguards at Enforce do. One of:
+# - auto (default): detected at runtime on Azure (conservative until a probe succeeds),
+#   assumed unrestricted elsewhere.
+# - "true": always treat label and taint edits as rejected.
+# - "false": never treat them as rejected.
+# Static setting (env-based) - changing it requires a kentroller pod restart.
+nodeEditsRestricted: auto
+
 # azure -- Azure-specific configuration. Required when provider is "azure".
 azure:
   # azure.subscriptionID -- Azure subscription ID used for Azure inventory lookups.
@@ -161,8 +170,12 @@ castai:
   # continuous rebalancing (castai.continuousRebalancing.enabled). Standalone mode always disables it.
   # aggressiveModeConfig overrides the full aggressive config applied to spot claims (same schema as CRB's);
   # when unset, the SPOT_INTERRUPTION_PREDICTION_AGGRESSIVE_MODE env preset applies (recommended by default).
+  #
+  # Default: false for a new install. Leaving `enabled` unset (null) keeps the
+  # cluster's current setting across chart upgrades; setting it to true or false
+  # explicitly overrides the live value.
   spotInterruptionPrediction:
-    enabled: true
+    enabled: null
   # castai.clm -- Enable CLM node labeling feature
   clm:
     enabled: false

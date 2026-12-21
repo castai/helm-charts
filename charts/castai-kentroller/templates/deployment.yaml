@@ -113,6 +113,16 @@ spec:
               value: {{ .Values.castai.commitmentBudgets.spFillEnabled | quote }}
             - name: NODE_POOL_FILTER_MODE
               value: {{ .Values.nodePoolFilterMode | default "opt-out" | quote }}
+            {{- /* default would turn the boolean false into "auto" */}}
+            {{- $nodeEdits := "auto" }}
+            {{- if not (kindIs "invalid" .Values.nodeEditsRestricted) }}
+            {{- $nodeEdits = toString .Values.nodeEditsRestricted }}
+            {{- end }}
+            {{- if not (has $nodeEdits (list "auto" "true" "false")) }}
+            {{- fail (printf "nodeEditsRestricted must be one of: auto, true, false (got %q)" $nodeEdits) }}
+            {{- end }}
+            - name: NODE_EDITS_RESTRICTED
+              value: {{ $nodeEdits | quote }}
             {{- if hasKey .Values.castai.rebalance "disruptGuard" }}
             - name: REBALANCER_DISRUPT_GUARD_ENABLED
               value: {{ .Values.castai.rebalance.disruptGuard | quote }}
