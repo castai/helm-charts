@@ -1638,7 +1638,8 @@ spec:
                   thresholdEta:
                     description: |-
                       ThresholdETA is the estimated time until the confidence reaches the
-                      threshold. Nil if already at or above threshold.
+                      threshold. Nil if already at or above threshold, or if the threshold is
+                      unreachable at the projected sample rate.
                     type: string
                   thresholdPercent:
                     description: |-
