@@ -31868,6 +31868,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc8/castai-0.0.0-rc8.tgz
     version: 0.0.0-rc8
   - apiVersion: v2
+    created: "2026-12-22T12:52:09.90557143Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: cb0646d11e146771f5004de4e2f6d871a0d54193fbca87f531e7a2c747aca5fa
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc78/castai-0.0.0-rc78.tgz
+    version: 0.0.0-rc78
+  - apiVersion: v2
     created: "2026-12-21T11:36:53.485572053Z"
     dependencies:
     - condition: kent.enabled
@@ -31916,7 +31940,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc78/castai-0.0.0-rc78.tgz
     version: 0.0.0-rc78
   - apiVersion: v2
-    created: "2026-12-22T12:52:09.90557143Z"
+    created: "2026-12-22T14:28:01.985625241Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -31933,7 +31957,7 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: cb0646d11e146771f5004de4e2f6d871a0d54193fbca87f531e7a2c747aca5fa
+    digest: a31dfe555acb8afc23ce00fefd56072ef5aa9cfdd55ad138f018229394e545f2
     name: castai
     type: application
     urls:
@@ -32108,7 +32132,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc73/castai-0.0.0-rc73.tgz
     version: 0.0.0-rc73
   - apiVersion: v2
-    created: "2026-12-11T11:10:37.968962495Z"
+    created: "2026-12-14T14:06:05.002626031Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -32125,7 +32149,7 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: bb00f7ea78a7aa2e3ba35427d4e3028ce21bc25594d867f839de02803c79a68c
+    digest: 7001de66aaaa58767dc5fe884d66666db2211062895751be157ccbf9396620eb
     name: castai
     type: application
     urls:
@@ -32156,7 +32180,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc72/castai-0.0.0-rc72.tgz
     version: 0.0.0-rc72
   - apiVersion: v2
-    created: "2026-12-11T09:08:12.235806459Z"
+    created: "2026-12-11T11:10:37.968962495Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -32173,7 +32197,7 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 6546a7e753c5a655e1f7a5e7d21bf687006f8d2b3a2b79ff2d73c5af80876fcb
+    digest: bb00f7ea78a7aa2e3ba35427d4e3028ce21bc25594d867f839de02803c79a68c
     name: castai
     type: application
     urls:
@@ -32198,30 +32222,6 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: 48dc8e26e8cfabd9685bd42a7966bb5a74e7ac2d26d3e4ffdeda27eabea9b530
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc72/castai-0.0.0-rc72.tgz
-    version: 0.0.0-rc72
-  - apiVersion: v2
-    created: "2026-12-10T18:39:35.2408715Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 0823769e68c57915bdb941833ac6f43a379d55f5a87f652bfc7191ac7cb69e66
     name: castai
     type: application
     urls:
@@ -32300,7 +32300,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc72/castai-0.0.0-rc72.tgz
     version: 0.0.0-rc72
   - apiVersion: v2
-    created: "2026-12-14T14:06:05.002626031Z"
+    created: "2026-12-11T09:08:12.235806459Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -32317,7 +32317,31 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 7001de66aaaa58767dc5fe884d66666db2211062895751be157ccbf9396620eb
+    digest: 6546a7e753c5a655e1f7a5e7d21bf687006f8d2b3a2b79ff2d73c5af80876fcb
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc72/castai-0.0.0-rc72.tgz
+    version: 0.0.0-rc72
+  - apiVersion: v2
+    created: "2026-12-10T18:39:35.2408715Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 0823769e68c57915bdb941833ac6f43a379d55f5a87f652bfc7191ac7cb69e66
     name: castai
     type: application
     urls:
@@ -32468,30 +32492,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc68/castai-0.0.0-rc68.tgz
     version: 0.0.0-rc68
   - apiVersion: v2
-    created: "2026-12-08T10:51:10.720056385Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 69464d9c598b6a0b2ce0680f4b4d4b5065e8d613e2bfe5ed3585e24b7a050a5d
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc67/castai-0.0.0-rc67.tgz
-    version: 0.0.0-rc67
-  - apiVersion: v2
     created: "2026-12-08T15:40:05.947941496Z"
     dependencies:
     - condition: kent.enabled
@@ -32534,6 +32534,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: bfcdcc6270888b3ab1ce2130b2dd4556ddb0c64127eb4da69037c76731d59db9
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc67/castai-0.0.0-rc67.tgz
+    version: 0.0.0-rc67
+  - apiVersion: v2
+    created: "2026-12-08T10:51:10.720056385Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 69464d9c598b6a0b2ce0680f4b4d4b5065e8d613e2bfe5ed3585e24b7a050a5d
     name: castai
     type: application
     urls:
@@ -32588,30 +32612,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc66/castai-0.0.0-rc66.tgz
     version: 0.0.0-rc66
   - apiVersion: v2
-    created: "2026-12-07T13:47:07.443146947Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 6caae1303161c95fba467b407ee17914d8e1d671f84abdbba89a7278b8cdbbbc
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc66/castai-0.0.0-rc66.tgz
-    version: 0.0.0-rc66
-  - apiVersion: v2
     created: "2026-12-08T09:42:01.348192587Z"
     dependencies:
     - condition: kent.enabled
@@ -32636,6 +32636,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc66/castai-0.0.0-rc66.tgz
     version: 0.0.0-rc66
   - apiVersion: v2
+    created: "2026-12-07T13:47:07.443146947Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 6caae1303161c95fba467b407ee17914d8e1d671f84abdbba89a7278b8cdbbbc
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc66/castai-0.0.0-rc66.tgz
+    version: 0.0.0-rc66
+  - apiVersion: v2
     created: "2026-12-04T14:40:02.755405342Z"
     dependencies:
     - condition: kent.enabled
@@ -32654,6 +32678,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: 9802809c5b6134f36e08da7291e8f09d06a7b6de8b652fc9fc9b201eeb6392a8
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
+    version: 0.0.0-rc65
+  - apiVersion: v2
+    created: "2026-12-03T16:35:19.591423279Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 718c9646810b53c647e511689a3e9acf620b645188ce4f69914638cf5356701c
     name: castai
     type: application
     urls:
@@ -32708,30 +32756,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
     version: 0.0.0-rc65
   - apiVersion: v2
-    created: "2026-12-04T13:07:37.815080867Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 7d12f7047252b3e239c7e290f89233c601e05269c97d13f0271011b8f25db714
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
-    version: 0.0.0-rc65
-  - apiVersion: v2
     created: "2026-12-04T13:02:11.109828993Z"
     dependencies:
     - condition: kent.enabled
@@ -32750,30 +32774,6 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: 77827571022e181838ef47069e5e403eb999dd3f0f158acc2e98db07ea31b5a7
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
-    version: 0.0.0-rc65
-  - apiVersion: v2
-    created: "2026-12-03T14:41:24.877320785Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 124cf7cffe6c9e92d5f97d26f80e478784e10aa8cdbf440f33040c868d51d441
     name: castai
     type: application
     urls:
@@ -32804,7 +32804,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
     version: 0.0.0-rc65
   - apiVersion: v2
-    created: "2026-12-03T16:35:19.591423279Z"
+    created: "2026-12-03T14:41:24.877320785Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -32821,14 +32821,14 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 718c9646810b53c647e511689a3e9acf620b645188ce4f69914638cf5356701c
+    digest: 124cf7cffe6c9e92d5f97d26f80e478784e10aa8cdbf440f33040c868d51d441
     name: castai
     type: application
     urls:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
     version: 0.0.0-rc65
   - apiVersion: v2
-    created: "2026-12-01T11:18:18.646471578Z"
+    created: "2026-12-04T13:07:37.815080867Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -32845,12 +32845,12 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 9b42a05473aaef542488b012100462850e30b732841037ea7240620d0d3f3a23
+    digest: 7d12f7047252b3e239c7e290f89233c601e05269c97d13f0271011b8f25db714
     name: castai
     type: application
     urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc64/castai-0.0.0-rc64.tgz
-    version: 0.0.0-rc64
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc65/castai-0.0.0-rc65.tgz
+    version: 0.0.0-rc65
   - apiVersion: v2
     created: "2026-11-27T15:23:23.247778994Z"
     dependencies:
@@ -32972,6 +32972,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc64/castai-0.0.0-rc64.tgz
     version: 0.0.0-rc64
   - apiVersion: v2
+    created: "2026-12-01T11:18:18.646471578Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 9b42a05473aaef542488b012100462850e30b732841037ea7240620d0d3f3a23
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc64/castai-0.0.0-rc64.tgz
+    version: 0.0.0-rc64
+  - apiVersion: v2
     created: "2026-11-30T09:56:49.429752619Z"
     dependencies:
     - condition: kent.enabled
@@ -32996,7 +33020,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc64/castai-0.0.0-rc64.tgz
     version: 0.0.0-rc64
   - apiVersion: v2
-    created: "2026-10-29T15:04:10.177858791Z"
+    created: "2026-11-06T12:16:12.817920362Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -33013,31 +33037,7 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: fb41d1f4efb2e5ac05fa4aaf18afc44b18b6d934ef4824774f8e2e663e01b27b
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc63/castai-0.0.0-rc63.tgz
-    version: 0.0.0-rc63
-  - apiVersion: v2
-    created: "2026-11-12T13:55:59.80303081Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 47c89021b7d16323093129b5a860b5506b053de07bad882c240edbca8f78e4b9
+    digest: 6860b76fa3bb11ba87f579f3ab964a947163cabcf446505587d6717fce04adcf
     name: castai
     type: application
     urls:
@@ -33356,7 +33356,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc63/castai-0.0.0-rc63.tgz
     version: 0.0.0-rc63
   - apiVersion: v2
-    created: "2026-10-23T11:30:40.462294312Z"
+    created: "2026-11-12T13:55:59.80303081Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -33373,14 +33373,14 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: db4b0472c11f3ec9ae7cfd263cecb04da7081396c0c3a0e5dfcbeb12ae38966e
+    digest: 47c89021b7d16323093129b5a860b5506b053de07bad882c240edbca8f78e4b9
     name: castai
     type: application
     urls:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc63/castai-0.0.0-rc63.tgz
     version: 0.0.0-rc63
   - apiVersion: v2
-    created: "2026-11-06T12:16:12.817920362Z"
+    created: "2026-10-29T15:04:10.177858791Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -33397,7 +33397,7 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 6860b76fa3bb11ba87f579f3ab964a947163cabcf446505587d6717fce04adcf
+    digest: fb41d1f4efb2e5ac05fa4aaf18afc44b18b6d934ef4824774f8e2e663e01b27b
     name: castai
     type: application
     urls:
@@ -33740,6 +33740,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc63/castai-0.0.0-rc63.tgz
     version: 0.0.0-rc63
   - apiVersion: v2
+    created: "2026-10-23T11:30:40.462294312Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: db4b0472c11f3ec9ae7cfd263cecb04da7081396c0c3a0e5dfcbeb12ae38966e
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc63/castai-0.0.0-rc63.tgz
+    version: 0.0.0-rc63
+  - apiVersion: v2
     created: "2026-10-07T14:34:41.345556617Z"
     dependencies:
     - condition: kent.enabled
@@ -33860,30 +33884,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc59/castai-0.0.0-rc59.tgz
     version: 0.0.0-rc59
   - apiVersion: v2
-    created: "2026-10-05T10:07:47.136610762Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 5083bf74deaf89999417d241c9363c0d670f8f3971c7b5b62255b3cca24d00f4
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc58/castai-0.0.0-rc58.tgz
-    version: 0.0.0-rc58
-  - apiVersion: v2
     created: "2026-10-05T07:54:14.549295773Z"
     dependencies:
     - condition: kent.enabled
@@ -33902,6 +33902,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: 612b28707f69c86cd32168103473c21aae21ef74d14b41f67a43ead2348af8ca
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc58/castai-0.0.0-rc58.tgz
+    version: 0.0.0-rc58
+  - apiVersion: v2
+    created: "2026-10-05T10:07:47.136610762Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 5083bf74deaf89999417d241c9363c0d670f8f3971c7b5b62255b3cca24d00f4
     name: castai
     type: application
     urls:
@@ -34052,30 +34076,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc53/castai-0.0.0-rc53.tgz
     version: 0.0.0-rc53
   - apiVersion: v2
-    created: "2026-09-25T14:17:09.879977502Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 4128457288682d9880d22858009f449f6ab43ca92ae435bf203fe675dd40e19b
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc52/castai-0.0.0-rc52.tgz
-    version: 0.0.0-rc52
-  - apiVersion: v2
     created: "2026-09-28T11:04:34.837223093Z"
     dependencies:
     - condition: kent.enabled
@@ -34124,6 +34124,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc52/castai-0.0.0-rc52.tgz
     version: 0.0.0-rc52
   - apiVersion: v2
+    created: "2026-09-25T14:17:09.879977502Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 4128457288682d9880d22858009f449f6ab43ca92ae435bf203fe675dd40e19b
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc52/castai-0.0.0-rc52.tgz
+    version: 0.0.0-rc52
+  - apiVersion: v2
     created: "2026-09-25T10:55:57.377290547Z"
     dependencies:
     - condition: kent.enabled
@@ -34148,54 +34172,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc51/castai-0.0.0-rc51.tgz
     version: 0.0.0-rc51
   - apiVersion: v2
-    created: "2026-09-23T16:40:30.859435698Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 5fba20e714d1b98f338f730940b4ebaf67f3c0eedfc136783243332bd37d684b
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc50/castai-0.0.0-rc50.tgz
-    version: 0.0.0-rc50
-  - apiVersion: v2
-    created: "2026-09-23T12:38:53.55066119Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 47afe7cfb850784146ea4f2587257eeb736c0c4eee53af2047c58a0402981386
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc50/castai-0.0.0-rc50.tgz
-    version: 0.0.0-rc50
-  - apiVersion: v2
     created: "2026-09-24T13:42:48.657092633Z"
     dependencies:
     - condition: kent.enabled
@@ -34214,6 +34190,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: ab3f4cbb59db07389688dc67ca9ef7708570b6c99b338322e34f69c2edbfca21
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc50/castai-0.0.0-rc50.tgz
+    version: 0.0.0-rc50
+  - apiVersion: v2
+    created: "2026-09-23T16:40:30.859435698Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 5fba20e714d1b98f338f730940b4ebaf67f3c0eedfc136783243332bd37d684b
     name: castai
     type: application
     urls:
@@ -34292,6 +34292,30 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc50/castai-0.0.0-rc50.tgz
     version: 0.0.0-rc50
   - apiVersion: v2
+    created: "2026-09-23T12:38:53.55066119Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 47afe7cfb850784146ea4f2587257eeb736c0c4eee53af2047c58a0402981386
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc50/castai-0.0.0-rc50.tgz
+    version: 0.0.0-rc50
+  - apiVersion: v2
     created: "2026-07-08T07:31:14.441850501Z"
     dependencies:
     - condition: kent.enabled
@@ -34315,30 +34339,6 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc5/castai-0.0.0-rc5.tgz
     version: 0.0.0-rc5
-  - apiVersion: v2
-    created: "2026-09-23T12:00:06.333372349Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: cffbc02c50c81970e380d397ace9901a2d95981243cdf642d07250a0b4dd50be
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc49/castai-0.0.0-rc49.tgz
-    version: 0.0.0-rc49
   - apiVersion: v2
     created: "2026-09-23T10:19:58.33684623Z"
     dependencies:
@@ -34364,7 +34364,7 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc49/castai-0.0.0-rc49.tgz
     version: 0.0.0-rc49
   - apiVersion: v2
-    created: "2026-09-22T09:38:25.865765927Z"
+    created: "2026-09-23T12:00:06.333372349Z"
     dependencies:
     - condition: kent.enabled
       name: kent
@@ -34381,12 +34381,12 @@ entries:
       - autoscaler-openshift
       version: '*'
     description: Umbrella chart for CAST AI components.
-    digest: 46334c304cd46913630248d29cefd17f11564cbf4632b8381bb43eee90b90422
+    digest: cffbc02c50c81970e380d397ace9901a2d95981243cdf642d07250a0b4dd50be
     name: castai
     type: application
     urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc48/castai-0.0.0-rc48.tgz
-    version: 0.0.0-rc48
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc49/castai-0.0.0-rc49.tgz
+    version: 0.0.0-rc49
   - apiVersion: v2
     created: "2026-09-23T06:29:07.821964208Z"
     dependencies:
@@ -34406,6 +34406,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: c1367642117fbe746e8dd8b571ffef4eddd3eff7a994c4f3bd7246da26b814be
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc48/castai-0.0.0-rc48.tgz
+    version: 0.0.0-rc48
+  - apiVersion: v2
+    created: "2026-09-22T09:38:25.865765927Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 46334c304cd46913630248d29cefd17f11564cbf4632b8381bb43eee90b90422
     name: castai
     type: application
     urls:
@@ -34556,30 +34580,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc44/castai-0.0.0-rc44.tgz
     version: 0.0.0-rc44
   - apiVersion: v2
-    created: "2026-09-14T11:19:59.42637821Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 5e699e92ac7d84b3702337a74588b8089361f618eea753dd2e6b2324ed646afe
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc44/castai-0.0.0-rc44.tgz
-    version: 0.0.0-rc44
-  - apiVersion: v2
     created: "2026-09-15T06:01:08.767961917Z"
     dependencies:
     - condition: kent.enabled
@@ -34598,6 +34598,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: fb91e5773378927c830307fcb0ef86a2e977a547370224cf92dd2928690255e9
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc44/castai-0.0.0-rc44.tgz
+    version: 0.0.0-rc44
+  - apiVersion: v2
+    created: "2026-09-14T11:19:59.42637821Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 5e699e92ac7d84b3702337a74588b8089361f618eea753dd2e6b2324ed646afe
     name: castai
     type: application
     urls:
@@ -34700,30 +34724,6 @@ entries:
     - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc40/castai-0.0.0-rc40.tgz
     version: 0.0.0-rc40
   - apiVersion: v2
-    created: "2026-07-03T11:58:59.519583479Z"
-    dependencies:
-    - condition: kent.enabled
-      name: kent
-      repository: file://charts/kent
-      version: '*'
-    - name: autoscaler-anywhere
-      repository: file://charts/autoscaler-anywhere
-      tags:
-      - autoscaler-anywhere
-      version: '*'
-    - name: autoscaler-openshift
-      repository: file://charts/autoscaler-openshift
-      tags:
-      - autoscaler-openshift
-      version: '*'
-    description: Umbrella chart for CAST AI components.
-    digest: 1a0dadda646d8c10ccd63cd11d571fbecbeaf210e35f32fffcaf9c6bf3121969
-    name: castai
-    type: application
-    urls:
-    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc4/castai-0.0.0-rc4.tgz
-    version: 0.0.0-rc4
-  - apiVersion: v2
     created: "2026-07-03T13:40:09.535341478Z"
     dependencies:
     - condition: kent.enabled
@@ -34742,6 +34742,30 @@ entries:
       version: '*'
     description: Umbrella chart for CAST AI components.
     digest: 1d7bde0fc81e1dc7e66ef03d4a630bf3453cbcea4441d86a762c8f17ee4e80ba
+    name: castai
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-0.0.0-rc4/castai-0.0.0-rc4.tgz
+    version: 0.0.0-rc4
+  - apiVersion: v2
+    created: "2026-07-03T11:58:59.519583479Z"
+    dependencies:
+    - condition: kent.enabled
+      name: kent
+      repository: file://charts/kent
+      version: '*'
+    - name: autoscaler-anywhere
+      repository: file://charts/autoscaler-anywhere
+      tags:
+      - autoscaler-anywhere
+      version: '*'
+    - name: autoscaler-openshift
+      repository: file://charts/autoscaler-openshift
+      tags:
+      - autoscaler-openshift
+      version: '*'
+    description: Umbrella chart for CAST AI components.
+    digest: 1a0dadda646d8c10ccd63cd11d571fbecbeaf210e35f32fffcaf9c6bf3121969
     name: castai
     type: application
     urls:
@@ -99254,4 +99278,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-22T12:52:09.970983298Z"
+generated: "2026-12-22T14:28:02.046072677Z"
