@@ -84,3 +84,34 @@ jobs:
       - name: Run chart-testing (install)
         if: steps.list-changed.outputs.changed == 'true'
         run: ct install --config ct.yaml
+
+  helm-unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4.3.1
+        with:
+          version: v3.17.0
+
+      - name: Install helm-unittest
+        run: helm plugin install https://github.com/helm-unittest/helm-unittest.git --version v1.1.2
+
+      - name: Build umbrella dependencies
+        run: |
+          for chart in autoscaler autoscaler-anywhere autoscaler-openshift kent; do
+            helm dependency update "charts/castai-umbrella/charts/$chart"
+          done
+          # `helm dependency update` leaves .tgz archives, while the released
+          # chart ships unpacked directories. Unpack them so the test run sees
+          # the same chart layout as the published artifact.
+          find charts/castai-umbrella/charts -mindepth 3 -maxdepth 3 -name '*.tgz' -print0 |
+            while IFS= read -r -d '' tgz; do
+              tar -xzf "$tgz" -C "$(dirname "$tgz")"
+              rm "$tgz"
+            done
+
+      - name: Run umbrella unit tests
+        run: helm unittest charts/castai-umbrella --with-subchart=false
