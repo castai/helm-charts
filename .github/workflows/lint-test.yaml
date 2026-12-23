@@ -104,14 +104,6 @@ jobs:
           for chart in autoscaler autoscaler-anywhere autoscaler-openshift kent; do
             helm dependency update "charts/castai-umbrella/charts/$chart"
           done
-          # `helm dependency update` leaves .tgz archives, while the released
-          # chart ships unpacked directories. Unpack them so the test run sees
-          # the same chart layout as the published artifact.
-          find charts/castai-umbrella/charts -mindepth 3 -maxdepth 3 -name '*.tgz' -print0 |
-            while IFS= read -r -d '' tgz; do
-              tar -xzf "$tgz" -C "$(dirname "$tgz")"
-              rm "$tgz"
-            done
 
       - name: Run umbrella unit tests
         run: helm unittest charts/castai-umbrella --with-subchart=false
