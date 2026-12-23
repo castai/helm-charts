@@ -1,6 +1,10 @@
 # Root-level guard: the Evictor kill-switch (evictorEnabled) is required whenever
 # the enabled mode renders the Evictor. Enforced in templates/validate-values.yaml
 # because a subchart's values.schema.json never sees the root mode tags.
+#
+# The evictor subchart's values.schema.json rejects the missing/invalid value
+# while Helm validates dependencies, before the root template is rendered, so
+# these cases assert the schema error rather than the validate-values message.
 suite: evictorEnabled required when the Evictor renders
 templates:
   - validate-values.yaml
@@ -13,7 +17,7 @@ tests:
       tags.node-autoscaler: true
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "missing property 'evictorEnabled'"
 
   - it: fails when tags.workload-autoscaler is on and evictorEnabled is unset
     set:
@@ -22,7 +26,7 @@ tests:
       tags.workload-autoscaler: true
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "missing property 'evictorEnabled'"
 
   - it: fails when tags.full is on and evictorEnabled is unset
     set:
@@ -31,7 +35,7 @@ tests:
       tags.full: true
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "missing property 'evictorEnabled'"
 
   - it: renders when tags.node-autoscaler is on and evictorEnabled is true
     set:
@@ -61,7 +65,7 @@ tests:
       autoscaler.castai-evictor.evictorEnabled: null
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "missing property 'evictorEnabled'"
 
   - it: fails when evictorEnabled is a string (the --set-string path)
     set:
@@ -71,7 +75,7 @@ tests:
       autoscaler.castai-evictor.evictorEnabled: "true"
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "got string, want boolean"
 
   # ── evictor explicitly disabled: no requirement ──────────────────────────────
   - it: renders without the Evictor when castai-evictor.enabled is false
@@ -121,7 +125,7 @@ tests:
       autoscaler-anywhere.castai-evictor.evictorEnabled: null
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "missing property 'evictorEnabled'"
 
   - it: fails anywhere when evictorEnabled is a string
     set:
@@ -131,7 +135,7 @@ tests:
       autoscaler-anywhere.castai-evictor.evictorEnabled: "true"
     asserts:
       - failedTemplate:
-          errorPattern: "autoscaler-anywhere\\.castai-evictor\\.evictorEnabled is required"
+          errorPattern: "got string, want boolean"
 
   - it: renders anywhere when the kill-switch is set to true
     set:
