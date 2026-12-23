@@ -84,3 +84,30 @@ jobs:
       - name: Run chart-testing (install)
         if: steps.list-changed.outputs.changed == 'true'
         run: ct install --config ct.yaml
+
+  helm-unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4.3.1
+        with:
+          version: v3.18.6
+
+      - name: Install helm-unittest
+        run: helm plugin install https://github.com/helm-unittest/helm-unittest.git --version v1.1.2
+
+      - name: Build umbrella dependencies
+        run: |
+          for chart in autoscaler autoscaler-anywhere autoscaler-openshift kent; do
+            helm dependency update "charts/castai-umbrella/charts/$chart"
+          done
+
+      - name: Run umbrella unit tests
+        run: |
+          for chart in charts/castai-umbrella charts/castai-umbrella/charts/*; do
+            [ -d "$chart/tests" ] || continue
+            helm unittest "$chart" --with-subchart=false
+          done

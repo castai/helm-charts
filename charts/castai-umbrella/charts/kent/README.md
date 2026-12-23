@@ -8,17 +8,17 @@ Wrapper chart for CAST AI Kent profile.
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://castai.github.io/helm-charts | castai-agent | 0.168.0 |
+| https://castai.github.io/helm-charts | castai-agent | 0.168.1 |
 | https://castai.github.io/helm-charts | castai-chart-upgrader | 0.2.1 |
 | https://castai.github.io/helm-charts | castai-cluster-controller | 0.92.26 |
-| https://castai.github.io/helm-charts | castai-kentroller | 0.43.0 |
+| https://castai.github.io/helm-charts | castai-kentroller | 0.44.0 |
 | https://castai.github.io/helm-charts | castai-kvisor | 2.0.4 |
-| https://castai.github.io/helm-charts | castai-live | 0.160.3 |
+| https://castai.github.io/helm-charts | castai-live | 0.161.0 |
 | https://castai.github.io/helm-charts | castai-pod-mutator | 0.17.16 |
-| https://castai.github.io/helm-charts | castai-spot-handler | 0.35.17 |
+| https://castai.github.io/helm-charts | castai-spot-handler | 0.35.18 |
 | https://castai.github.io/helm-charts | castai-storage-autoscaler | 0.8.0 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.25.6 |
-| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.25.6 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler | 1.26.3 |
+| https://castai.github.io/helm-charts | castai-workload-autoscaler-exporter | 1.26.2 |
 | https://kubernetes-sigs.github.io/metrics-server/ | metrics-server | 3.14.0 |
 
 ## Values

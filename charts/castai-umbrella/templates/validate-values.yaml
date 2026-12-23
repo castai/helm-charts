@@ -30,6 +30,9 @@
 {{/* ── Required Evictor kill-switch when the mode renders the Evictor ─────── */}}
 {{/* Mode tags that activate castai-evictor are evaluated here, at the root,  */}}
 {{/* because a subchart's values.schema.json never sees the root tags.        */}}
+{{/* The evictor chart's own values.schema.json rejects a missing/non-boolean */}}
+{{/* evictorEnabled before this template renders, so this guard is a fallback */}}
+{{/* for evictor chart versions without that schema.                          */}}
 {{- if $enabledTags }}
 {{- $modeTag := index $enabledTags 0 }}
 {{- $evictorPrefix := "" }}
