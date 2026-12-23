@@ -106,4 +106,8 @@ jobs:
           done
 
       - name: Run umbrella unit tests
-        run: helm unittest charts/castai-umbrella --with-subchart=false
+        run: |
+          for chart in charts/castai-umbrella charts/castai-umbrella/charts/*; do
+            [ -d "$chart/tests" ] || continue
+            helm unittest "$chart" --with-subchart=false
+          done
