@@ -75085,6 +75085,27 @@ entries:
     version: 0.0.0-pipeline-test-2
   castai-live:
   - apiVersion: v2
+    appVersion: v0.161.2
+    created: "2026-12-25T05:45:40.49503194Z"
+    dependencies:
+    - name: castai-live-crds
+      repository: file://dependencies/crds
+      version: 0.0.42
+    - name: castai-aws-vpc-cni-extra
+      repository: file://dependencies/aws-vpc-cni-extra
+      version: 0.0.1
+    - alias: castai-aws-vpc-cni
+      name: aws-vpc-cni
+      repository: file://dependencies/aws-vpc-cni
+      version: 1.23.3
+    description: CAST AI live migration components deployment chart.
+    digest: d9660f779a81d19c5d6aa131bcfb2a085e2e2fb9b96cbab34ff4b1b90e1cbda2
+    name: castai-live
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-live-0.161.2/castai-live-0.161.2.tgz
+    version: 0.161.2
+  - apiVersion: v2
     appVersion: v0.161.1
     created: "2026-12-24T05:43:15.605154564Z"
     dependencies:
@@ -99913,4 +99934,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-24T17:20:22.216739703Z"
+generated: "2026-12-25T05:45:40.499740745Z"
