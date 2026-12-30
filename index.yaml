@@ -44101,6 +44101,24 @@ entries:
   - annotations:
       release-date: 2024-06-04T07:10:07
     apiVersion: v2
+    appVersion: v0.65.5
+    created: "2026-12-30T14:43:42.219851557Z"
+    dependencies:
+    - condition: castai-cluster-controller-ext.enabled
+      name: castai-cluster-controller-ext
+      repository: file://child-charts/castai-cluster-controller-ext
+      version: 0.1.1
+    description: Cluster controller is responsible for handling certain Kubernetes
+      actions such as draining and deleting nodes, adding labels, approving CSR requests.
+    digest: 33d0a582791a3419ee8facf367f66653d435124f750e163d38e0d28d10782f53
+    name: castai-cluster-controller
+    type: application
+    urls:
+    - https://github.com/castai/helm-charts/releases/download/castai-cluster-controller-0.92.28/castai-cluster-controller-0.92.28.tgz
+    version: 0.92.28
+  - annotations:
+      release-date: 2024-06-04T07:10:07
+    apiVersion: v2
     appVersion: v0.65.4
     created: "2026-12-29T09:27:02.455377589Z"
     dependencies:
@@ -100976,4 +100994,4 @@ entries:
     urls:
     - https://github.com/castai/helm-charts/releases/download/temporal-0.54.1/temporal-0.54.1.tgz
     version: 0.54.1
-generated: "2026-12-30T14:08:17.807986077Z"
+generated: "2026-12-30T14:43:42.224341211Z"
