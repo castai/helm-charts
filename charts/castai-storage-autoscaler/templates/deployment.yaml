@@ -149,7 +149,7 @@ spec:
                   key: {{ .Values.castai.orgIDConfigMapRef.key }}
                   optional: true
               {{- else }}
-              value: {{ .Values.castai.organizationID }}
+              value: {{ .Values.castai.organizationID | quote }}
               {{- end }}
             {{- end }}
             {{- end }}
@@ -242,6 +242,22 @@ spec:
               {{- end }}
             - name: API_URL
               value: {{ include "castai-storage-autoscaler.apiURL" . | quote }}
+            {{- if and .Values.config.migrationSync.enabled (or (and .Values.castai.orgIDConfigMapRef .Values.castai.orgIDConfigMapRef.name) .Values.castai.organizationID) }}
+            - name: MIGRATION_SYNC_ENABLED
+              value: {{ .Values.config.migrationSync.enabled | quote }}
+            - name: MIGRATION_SYNC_INTERVAL
+              value: {{ .Values.config.migrationSync.interval | quote }}
+            - name: ORGANIZATION_ID
+              {{- if and .Values.castai.orgIDConfigMapRef .Values.castai.orgIDConfigMapRef.name }}
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.castai.orgIDConfigMapRef.name }}
+                  key: {{ .Values.castai.orgIDConfigMapRef.key }}
+                  optional: true
+              {{- else }}
+              value: {{ .Values.castai.organizationID | quote }}
+              {{- end }}
+            {{- end }}
             {{- end }}
           ports:
             - name: migr-metrics
