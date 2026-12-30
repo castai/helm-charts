@@ -212,7 +212,7 @@ rules:
   {{- end }}
   {{- if .Values.gpu.enabled }}
   # ---
-  # Permissions for GPU recommendation support - DRA ResourceClaims and ResourceSlices
+  # Permissions for GPU recommendation support - DRA ResourceClaims, ResourceClaimTemplates and ResourceSlices
   # ---
   - apiGroups:
       - resource.k8s.io
@@ -226,6 +226,14 @@ rules:
       - update
       - patch
       - delete
+  - apiGroups:
+      - resource.k8s.io
+    resources:
+      - resourceclaimtemplates
+    verbs:
+      - get
+      - list
+      - watch
   - apiGroups:
       - resource.k8s.io
     resources:
