@@ -253,6 +253,8 @@ pooling:
   enabled: false
   # -- Number of pooler replicas.
   replicas: 2
+  service:
+    trafficDistribution: "PreferClose"
   # -- Rolling update strategy configuration for the pooler deployment.
   rollingUpdate:
     # -- Maximum number of pooler pods that can be created above the desired number during an update.

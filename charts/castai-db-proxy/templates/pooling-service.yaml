@@ -35,7 +35,9 @@ spec:
       port: {{ .Values.pooling.metricsPort }}
       targetPort: metrics
       protocol: TCP
-  trafficDistribution: PreferClose
+  {{- with .Values.pooling.service.trafficDistribution }}
+  trafficDistribution: {{ . }}
+  {{- end }}
   selector:
     {{- include "castai-db-proxy.poolingSelectorLabels" . | nindent 4 }}
 

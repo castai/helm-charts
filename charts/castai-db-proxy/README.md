@@ -1,6 +1,6 @@
 # castai-db-proxy
 
-![Version: 0.44.0](https://img.shields.io/badge/Version-0.44.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.45.0](https://img.shields.io/badge/Version-0.45.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 CAST AI database proxy cache deployment.
 
@@ -77,6 +77,7 @@ CAST AI database proxy cache deployment.
 | pooling.rollingUpdate | object | `{"maxSurge":1,"maxUnavailable":0}` | Rolling update strategy configuration for the pooler deployment. |
 | pooling.rollingUpdate.maxSurge | int | `1` | Maximum number of pooler pods that can be created above the desired number during an update. |
 | pooling.rollingUpdate.maxUnavailable | int | `0` | Maximum number of pooler pods that can be unavailable during an update. |
+| pooling.service.trafficDistribution | string | `"PreferClose"` |  |
 | pooling.topologySpreadConstraints | list | `[{"labelSelector":{"matchLabels":{"app.kubernetes.io/component":"pooling","app.kubernetes.io/name":"APP_NAME"}},"maxSkew":1,"topologyKey":"topology.kubernetes.io/zone","whenUnsatisfiable":"ScheduleAnyway"}]` | Pod topology spread constraints for the pooler pods. The APP_NAME placeholder is replaced with the release name at render time. |
 | ports.cluster | int | `9050` | Cluster peer communication port. |
 | ports.metrics | int | `9090` | Prometheus metrics port. |
