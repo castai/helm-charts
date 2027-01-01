@@ -497,6 +497,15 @@
           "type": "integer",
           "minimum": 1
         },
+        "service": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trafficDistribution": {
+              "enum": ["", "PreferClose", "PreferSameZone", "PreferSameNode"]
+            }
+          }
+        },
         "rollingUpdate": {
           "$ref": "#/definitions/rollingUpdate"
         },
